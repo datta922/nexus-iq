@@ -41,10 +41,10 @@ export function Card({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       className={cn(
-        'bg-white dark:bg-[#0E1320] border border-[#E3E7EF] dark:border-white/10 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-colors duration-150',
-        enableSpotlight && 'nx-spotlight-card',
+        'bg-[var(--bg-surface)] dark:bg-[#0E1320] border border-[var(--border-subtle)] dark:border-white/10 rounded-xl shadow-[var(--shadow-card)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-all duration-200',
+        enableSpotlight && 'nx-spotlight-card hover:shadow-[var(--shadow-card-hover)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.45)]',
         interactive &&
-          'transition-all duration-150 hover:border-[#CFD5DF] dark:hover:border-white/20 hover:shadow-[0_6px_16px_rgba(16,24,40,0.06)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.45)] active:scale-[0.992] cursor-pointer',
+          'hover:border-[var(--border-strong)] dark:hover:border-white/20 hover:shadow-[var(--shadow-card-hover)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.45)] active:scale-[0.992] cursor-pointer',
         paddings[padding],
         className
       )}

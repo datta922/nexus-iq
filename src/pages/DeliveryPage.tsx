@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Clock, RefreshCw, Rocket, ShieldAlert } from 'lucide-react';
 import { PageHeader } from '@/src/components/ui/PageHeader';
 import { MetricCard } from '@/src/components/ui/MetricCard';
 import { Card } from '@/src/components/ui/Card';
@@ -220,7 +221,7 @@ export function DeliveryPage() {
         title="Delivery Intelligence"
         description="Understand how efficiently engineering work moves from planning to production."
         actions={
-          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#0E1320] border border-[#E3E7EF] dark:border-white/10">
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#0E1320] border border-[var(--border-subtle)] dark:border-white/10">
             {DATE_RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -229,8 +230,8 @@ export function DeliveryPage() {
                 className={cn(
                   'px-2.5 py-1 text-xs font-mono font-medium rounded-md transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer',
                   dateRange === opt.value
-                    ? 'bg-[#FFF3E9] dark:bg-[#151C2F] text-[#C25811] dark:text-[#F48638] border border-[#FAD7BC]/70 dark:border-white/15'
-                    : 'text-[#5E687B] dark:text-[#A1ADC2] hover:text-[#1D222B] dark:hover:text-white'
+                    ? 'bg-[var(--bg-surface)] dark:bg-[#151C2F] text-[var(--accent-primary)] font-semibold dark:text-[#F48638] border border-[var(--border-subtle)] dark:border-white/15 shadow-xs'
+                    : 'text-[var(--text-secondary)] dark:text-[#A1ADC2] hover:text-[var(--text-primary)] dark:hover:text-white'
                 )}
               >
                 {opt.label}
@@ -252,6 +253,7 @@ export function DeliveryPage() {
           trendIsGood={true}
           sparkline={series.map((s) => s.deployments)}
           tooltip="Number of production releases per week across selected scope."
+          icon={Rocket}
         />
         <MetricCard
           label="Lead Time for Changes"
@@ -263,6 +265,7 @@ export function DeliveryPage() {
           trendIsGood={true}
           sparkline={series.map((s) => s.leadTimeHours)}
           tooltip="Average duration from initial commit to production deployment."
+          icon={Clock}
         />
         <MetricCard
           label="Change Failure Rate"
@@ -273,6 +276,7 @@ export function DeliveryPage() {
           trendIsGood={true}
           sparkline={series.map((s) => s.changeFailureRate)}
           tooltip="Share of deployments causing a production incident or rollback."
+          icon={ShieldAlert}
         />
         <MetricCard
           label="Mean Time to Recovery"
@@ -284,13 +288,14 @@ export function DeliveryPage() {
           trendIsGood={true}
           sparkline={series.map((s) => s.mttrHours)}
           tooltip="Average elapsed time to restore service after a failed release."
+          icon={RefreshCw}
         />
       </div>
 
       {/* Allocation & Bottleneck Controls */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card spotlight className="xl:col-span-6 flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Investment Mix Across Delivery Scope</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Hover or click a segment to inspect FTE allocation vs quarterly goal</p>
           </div>
@@ -302,7 +307,7 @@ export function DeliveryPage() {
         </Card>
 
         <Card spotlight className="xl:col-span-6 flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">SDLC Stage Latency &amp; Bottlenecks</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Identify where lead time slows down across coding, pickup, review, and deploy</p>
           </div>
@@ -317,7 +322,7 @@ export function DeliveryPage() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className="flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Lead Time Trend (Hours)</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Commit-to-production vs pull request cycle duration</p>
           </div>
@@ -338,7 +343,7 @@ export function DeliveryPage() {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Deployment Frequency &amp; Throughput</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Completed work items alongside weekly production releases</p>
           </div>
@@ -358,7 +363,7 @@ export function DeliveryPage() {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Cycle Time Distribution</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Pull request completion volume across time buckets</p>
           </div>
@@ -371,7 +376,7 @@ export function DeliveryPage() {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Delivery Status Breakdown</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Current stage distribution of active engineering items</p>
           </div>

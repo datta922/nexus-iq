@@ -18,17 +18,17 @@ export function StatusBadge({
 }: StatusBadgeProps) {
   const styles: Record<StatusTone, string> = {
     success:
-      'text-[#127C53] dark:text-[#34D399] bg-[#ECFDF5] dark:bg-[#132C22] border-[#BCEAD5] dark:border-[#1E4736]',
+      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:text-[#34D399] dark:bg-[#132C22] dark:border-[#1E4736]',
     warning:
-      'text-[#A16D0F] dark:text-[#FBBF24] bg-[#FEF8EC] dark:bg-[#2F2514] border-[#F6DFB0] dark:border-[#4D3B1A]',
+      'bg-amber-50 text-amber-700 border-amber-200 dark:text-[#FBBF24] dark:bg-[#2F2514] dark:border-[#4D3B1A]',
     danger:
-      'text-[#B93A37] dark:text-[#F87171] bg-[#FEF2F2] dark:bg-[#311A1B] border-[#F8CCCC] dark:border-[#4E2627]',
+      'bg-rose-50 text-rose-700 border-rose-200 dark:text-[#F87171] dark:bg-[#311A1B] dark:border-[#4E2627]',
     info:
-      'text-[#2566AD] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#17263A] border-[#C5DDF9] dark:border-[#243B59]',
+      'bg-[var(--accent-soft)] text-[var(--accent-primary)] border-blue-200 dark:text-[#60A5FA] dark:bg-[#17263A] dark:border-[#243B59]',
     orange:
-      'text-[#C25811] dark:text-[#FB923C] bg-[#FFF3E9] dark:bg-[#312015] border-[#FAD7BC] dark:border-[#4F321E]',
+      'bg-blue-50 text-blue-700 border-blue-200 dark:text-[#FB923C] dark:bg-[#312015] dark:border-[#4F321E]',
     neutral:
-      'text-[#4B5565] dark:text-[#A6B0C2] bg-[#F5F6F8] dark:bg-[#1C222D] border-[#E5E8ED] dark:border-[#262E3D]',
+      'bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)] dark:text-[#A6B0C2] dark:bg-[#1C222D] dark:border-[#262E3D]',
   };
 
   const Icon =
@@ -47,7 +47,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium rounded-md border whitespace-nowrap shrink-0',
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-md border whitespace-nowrap shrink-0 tabular-nums',
         styles[tone],
         className
       )}

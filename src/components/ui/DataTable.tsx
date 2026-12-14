@@ -72,7 +72,7 @@ export function DataTable<T>({
 
   if (loading) {
     return (
-      <div className="border border-[#E5E8ED] dark:border-[#262E3D] rounded-[10px] bg-white dark:bg-[#161B24] p-4 space-y-3">
+      <div className="border border-[var(--border-subtle)] dark:border-[#262E3D] rounded-xl bg-[var(--bg-surface)] dark:bg-[#161B24] shadow-[var(--shadow-card)] p-4 space-y-3">
         {Array.from({ length: 5 }).map((_, idx) => (
           <Skeleton key={idx} className="h-9 w-full" />
         ))}
@@ -92,11 +92,11 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="border border-[#E5E8ED] dark:border-[#262E3D] rounded-[10px] bg-white dark:bg-[#161B24] overflow-hidden">
+    <div className="border border-[var(--border-subtle)] dark:border-[#262E3D] rounded-xl bg-[var(--bg-surface)] dark:bg-[#161B24] shadow-[var(--shadow-card)] overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left border-collapse tabular-nums">
           <thead>
-            <tr className="border-b border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#1C222D]">
+            <tr className="border-b border-[var(--border-subtle)] dark:border-[#262E3D] bg-[var(--bg-surface-subtle)] dark:bg-[#1C222D]">
               {columns.map((col) => {
                 const sortable = Boolean(col.sortValue);
                 const isSorted = sortKey === col.key;
@@ -104,7 +104,7 @@ export function DataTable<T>({
                   <th
                     key={col.key}
                     className={cn(
-                      'px-4 py-2.5 text-[11px] font-semibold text-[#697386] dark:text-[#A6B0C2] tracking-wide whitespace-nowrap',
+                      'px-4 py-2.5 text-[11px] font-semibold text-[var(--text-secondary)] dark:text-[#A6B0C2] tracking-wide whitespace-nowrap',
                       col.align === 'right' && 'text-right',
                       col.align === 'center' && 'text-center',
                       col.className
@@ -115,16 +115,16 @@ export function DataTable<T>({
                         type="button"
                         onClick={() => toggleSort(col.key)}
                         className={cn(
-                          'inline-flex items-center gap-1 hover:text-[#252A34] dark:hover:text-white cursor-pointer',
+                          'inline-flex items-center gap-1 hover:text-[var(--text-primary)] dark:hover:text-white cursor-pointer',
                           col.align === 'right' && 'flex-row-reverse'
                         )}
                       >
                         <span>{col.header}</span>
                         {isSorted ? (
                           sortDir === 'asc' ? (
-                            <ArrowUp className="w-3 h-3 text-[#E87524]" />
+                            <ArrowUp className="w-3 h-3 text-[var(--accent-primary)] dark:text-[#E87524]" />
                           ) : (
-                            <ArrowDown className="w-3 h-3 text-[#E87524]" />
+                            <ArrowDown className="w-3 h-3 text-[var(--accent-primary)] dark:text-[#E87524]" />
                           )
                         ) : (
                           <ArrowUpDown className="w-3 h-3 opacity-50" />
@@ -138,7 +138,7 @@ export function DataTable<T>({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E8ED] dark:divide-[#262E3D]">
+          <tbody className="divide-y divide-[var(--border-subtle)] dark:divide-[#262E3D]">
             {pagedData.map((row) => (
               <tr
                 key={keyExtractor(row)}
@@ -146,16 +146,16 @@ export function DataTable<T>({
                 className={cn(
                   'transition-colors text-[13px]',
                   onRowClick
-                    ? 'hover:bg-[#F9FAFB] dark:hover:bg-[#1C222D] cursor-pointer'
-                    : 'hover:bg-[#F9FAFB]/60 dark:hover:bg-[#1C222D]/50'
+                    ? 'hover:bg-[var(--bg-surface-subtle)]/70 dark:hover:bg-[#1C222D] cursor-pointer'
+                    : 'hover:bg-[var(--bg-surface-subtle)]/40 dark:hover:bg-[#1C222D]/50'
                 )}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
                     className={cn(
-                      'px-4 py-2.5 text-[#252A34] dark:text-[#E2E8F0] align-middle',
-                      col.align === 'right' && 'text-right tabular-nums',
+                      'px-4 py-2.5 text-[var(--text-primary)] dark:text-[#E2E8F0] align-middle tabular-nums',
+                      col.align === 'right' && 'text-right',
                       col.align === 'center' && 'text-center',
                       col.className
                     )}
@@ -170,8 +170,8 @@ export function DataTable<T>({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#1C222D] text-xs text-[#697386] dark:text-[#A6B0C2]">
-          <span className="tabular-nums">
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--border-subtle)] dark:border-[#262E3D] bg-[var(--bg-surface-subtle)] dark:bg-[#1C222D] text-xs text-[var(--text-secondary)] dark:text-[#A6B0C2]">
+          <span className="font-mono tabular-nums">
             Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, sortedData.length)} of{' '}
             {sortedData.length}
           </span>
@@ -181,11 +181,11 @@ export function DataTable<T>({
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               aria-label="Previous page"
-              className="p-1 rounded-md border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] disabled:opacity-40 hover:bg-[#F5F6F8] dark:hover:bg-[#262E3D] cursor-pointer"
+              className="p-1 rounded-md border border-[var(--border-subtle)] dark:border-[#262E3D] bg-[var(--bg-surface)] dark:bg-[#161B24] disabled:opacity-40 hover:bg-[var(--bg-surface-subtle)] dark:hover:bg-[#262E3D] cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="px-2 tabular-nums">
+            <span className="px-2 font-mono tabular-nums">
               {safePage} / {totalPages}
             </span>
             <button
@@ -193,7 +193,7 @@ export function DataTable<T>({
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               aria-label="Next page"
-              className="p-1 rounded-md border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] disabled:opacity-40 hover:bg-[#F5F6F8] dark:hover:bg-[#262E3D] cursor-pointer"
+              className="p-1 rounded-md border border-[var(--border-subtle)] dark:border-[#262E3D] bg-[var(--bg-surface)] dark:bg-[#161B24] disabled:opacity-40 hover:bg-[var(--bg-surface-subtle)] dark:hover:bg-[#262E3D] cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>

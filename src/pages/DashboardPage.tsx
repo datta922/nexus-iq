@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
+  Clock,
   Download,
+  FolderKanban,
+  GitPullRequest,
   RefreshCw,
+  Rocket,
+  ShieldAlert,
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
@@ -283,7 +289,7 @@ export function DashboardPage() {
         actions={
           <>
             {/* Quick-Filter Date Range Pills */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#0E1320] border border-[#E3E7EF] dark:border-white/10">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#0E1320] border border-[var(--border-subtle)] dark:border-white/10">
               {DATE_RANGE_OPTIONS.map((opt) => {
                 const active = dateRange === opt.value;
                 return (
@@ -294,8 +300,8 @@ export function DashboardPage() {
                     className={cn(
                       'px-2.5 py-1 text-xs font-mono font-medium rounded-md transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer',
                       active
-                        ? 'bg-[#FFF3E9] dark:bg-[#151C2F] text-[#C25811] dark:text-[#F48638] border border-[#FAD7BC]/70 dark:border-white/15'
-                        : 'text-[#5E687B] dark:text-[#A1ADC2] hover:text-[#1D222B] dark:hover:text-white'
+                        ? 'bg-[var(--bg-surface)] dark:bg-[#151C2F] text-[var(--accent-primary)] font-semibold dark:text-[#F48638] border border-[var(--border-subtle)] dark:border-white/15 shadow-xs'
+                        : 'text-[var(--text-secondary)] dark:text-[#A1ADC2] hover:text-[var(--text-primary)] dark:hover:text-white'
                     )}
                   >
                     {opt.value}
@@ -325,7 +331,7 @@ export function DashboardPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E687B] dark:text-[#8B97AE] -mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] dark:text-[#8B97AE] -mt-4">
         <span className="font-mono tabular-nums">
           Live telemetry snapshot · Refreshed {formatDateTime(lastRefreshed)}
         </span>
@@ -360,6 +366,7 @@ export function DashboardPage() {
             trendIsGood={true}
             sparkline={[4, 4, 5, 5, 5, activeProjectsCount]}
             tooltip="Number of non-completed engineering projects in scope."
+            icon={FolderKanban}
             onClick={() => navigate('/projects')}
           />
           <MetricCard
@@ -372,6 +379,7 @@ export function DashboardPage() {
             trendIsGood={true}
             sparkline={deliverySeries.map((d) => d.deployments)}
             tooltip="Weekly production deployments across monitored Jenkins pipelines."
+            icon={Rocket}
             onClick={() => navigate('/delivery')}
           />
           <MetricCard
@@ -384,6 +392,7 @@ export function DashboardPage() {
             trendIsGood={true}
             sparkline={deliverySeries.map((d) => d.leadTimeHours)}
             tooltip="Median elapsed time from commit to production deployment."
+            icon={Clock}
             onClick={() => navigate('/delivery')}
           />
           <MetricCard
@@ -396,6 +405,7 @@ export function DashboardPage() {
             trendIsGood={false}
             sparkline={deliverySeries.map((d) => d.cycleTimeHours)}
             tooltip="Average elapsed time from pull request creation to merge."
+            icon={GitPullRequest}
             onClick={() => navigate('/pull-requests')}
           />
           <MetricCard
@@ -407,6 +417,7 @@ export function DashboardPage() {
             trendIsGood={true}
             sparkline={deliverySeries.map((d) => d.changeFailureRate)}
             tooltip="Percentage of deployments requiring rollback or hotfix."
+            icon={ShieldAlert}
             onClick={() => navigate('/delivery')}
           />
           <MetricCard
@@ -419,6 +430,7 @@ export function DashboardPage() {
             trendIsGood={false}
             sparkline={[86, 85, 84, 84, 83, healthScore]}
             tooltip="Composite index combining delivery flow, quality gates, CI stability, and open risks."
+            icon={Activity}
             onClick={() => navigate('/risks')}
           />
         </section>
@@ -427,14 +439,14 @@ export function DashboardPage() {
       {/* Jellyfish-Inspired Engineering Investment & SDLC Bottleneck Intelligence */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card spotlight className="xl:col-span-6 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Engineering Investment &amp; Allocation</h2>
               <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
                 Interactive FTE &amp; sprint allocation across strategic engineering categories
               </p>
             </div>
-            <Link to="/delivery" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/delivery" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               Allocation Breakdown →
             </Link>
           </div>
@@ -447,14 +459,14 @@ export function DashboardPage() {
         </Card>
 
         <Card spotlight className="xl:col-span-6 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">SDLC Bottleneck &amp; PR Flow Bar</h2>
               <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
                 Select any phase to inspect SLA variance and filter active risks below
               </p>
             </div>
-            <Link to="/pull-requests" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/pull-requests" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               PR Queue →
             </Link>
           </div>
@@ -473,7 +485,7 @@ export function DashboardPage() {
           title="Connected Engineering Stack"
           description="Unified status across source control, sprint tracking, code quality, and CI/CD."
           action={
-            <Link to="/integrations" className="text-xs font-medium text-[#E87524] hover:underline inline-flex items-center gap-1">
+            <Link to="/integrations" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline inline-flex items-center gap-1">
               <span>Manage integrations</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -531,7 +543,7 @@ export function DashboardPage() {
                   <StatusBadge label={item.status} tone={getToneForValue(item.status)} />
                 </div>
 
-                <div className="relative z-10 grid grid-cols-2 gap-x-4 gap-y-2 pt-2.5 border-t border-[#EAEDF2] dark:border-white/10 text-xs">
+                <div className="relative z-10 grid grid-cols-2 gap-x-4 gap-y-2 pt-2.5 border-t border-[var(--border-subtle)] dark:border-white/10 text-xs">
                   {summaryRows.map((row) => (
                     <div key={row.k}>
                       <span className="block text-[11px] text-[#8A93A4] dark:text-[#707D94]">{row.k}</span>
@@ -540,7 +552,7 @@ export function DashboardPage() {
                   ))}
                 </div>
 
-                <div className="relative z-10 text-xs font-medium text-[#E87524] inline-flex items-center gap-1">
+                <div className="relative z-10 text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] inline-flex items-center gap-1">
                   <span>View details</span>
                   <ArrowRight className="w-3 h-3" />
                 </div>
@@ -553,14 +565,14 @@ export function DashboardPage() {
       {/* Delivery Analytics + Sprint Health */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card className="xl:col-span-7 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Delivery Trends &amp; Lead Time</h2>
               <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
                 Weekly deployment cadence vs average lead time (hours)
               </p>
             </div>
-            <Link to="/delivery" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/delivery" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               Explore Delivery →
             </Link>
           </div>
@@ -581,14 +593,14 @@ export function DashboardPage() {
         </Card>
 
         <Card className="xl:col-span-5 flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Sprint Health · {activeSprint.name.split('—')[0].trim()}</h2>
               <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
                 {activeSprint.completedPoints} of {activeSprint.plannedPoints} pts ({sprintPct}%)
               </p>
             </div>
-            <Link to="/sprints" className="text-xs font-medium text-[#E87524] hover:underline shrink-0 whitespace-nowrap">
+            <Link to="/sprints" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline shrink-0 whitespace-nowrap">
               Sprint Details →
             </Link>
           </div>
@@ -596,21 +608,21 @@ export function DashboardPage() {
           <Progress value={sprintPct} tone={sprintBlockedTasks > 0 ? 'warning' : 'success'} />
 
           <div className="grid grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Completed</span>
               <span className="font-mono text-sm font-bold tabular-nums">{sprintCompletedTasks} tasks</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Remaining</span>
               <span className="font-mono text-sm font-bold tabular-nums">{sprintRemainingTasks} tasks</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Blocked</span>
               <span className="font-mono text-sm font-bold text-[#D9534F] tabular-nums">{sprintBlockedTasks} tasks</span>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#EAEDF2] dark:border-white/10">
+          <div className="pt-2 border-t border-[var(--border-subtle)] dark:border-white/10">
             <NexusAreaChart
               data={activeSprint.burndown}
               xKey="day"
@@ -628,7 +640,7 @@ export function DashboardPage() {
       {/* Throughput + PR Intelligence */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card className="xl:col-span-5 flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+          <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Weekly Throughput</h2>
             <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Completed engineering work items per week</p>
           </div>
@@ -645,14 +657,14 @@ export function DashboardPage() {
         </Card>
 
         <Card className="xl:col-span-7 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Pull Request Intelligence</h2>
               <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
                 {openPrs.length} open · {mergedPrs.length} merged · {pendingReviews.length} pending · {avgReviewHours}h avg review
               </p>
             </div>
-            <Link to="/pull-requests" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/pull-requests" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               All Pull Requests →
             </Link>
           </div>
@@ -660,7 +672,7 @@ export function DashboardPage() {
           <div className="overflow-x-auto border border-[#E3E7EF] dark:border-white/10 rounded-lg">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F9FAFC] dark:bg-[#151C2F] border-b border-[#E3E7EF] dark:border-white/10 text-[#5E687B] dark:text-[#A1ADC2]">
+                <tr className="bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border-b border-[#E3E7EF] dark:border-white/10 text-[#5E687B] dark:text-[#A1ADC2]">
                   <th className="px-3 py-2.5 font-semibold">PR</th>
                   <th className="px-3 py-2.5 font-semibold">Repository</th>
                   <th className="px-3 py-2.5 font-semibold">Reviewer</th>
@@ -696,14 +708,14 @@ export function DashboardPage() {
       {/* Code Quality & CI/CD Health + Risk Overview */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <h2 className="text-[15px] font-semibold flex items-center gap-2.5">
               <span className="w-9 h-8 rounded-lg bg-gradient-to-b from-[#E9FBF3] to-[#D9F5E9] dark:from-[#153C2E] dark:to-[#0E2B21] border border-[#9AE1C4] dark:border-[#266E54] text-[#098257] dark:text-[#34D399] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4 stroke-[2.15]" />
               </span>
               <span>Code Quality Health</span>
             </h2>
-            <Link to="/quality" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/quality" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               Details →
             </Link>
           </div>
@@ -715,21 +727,21 @@ export function DashboardPage() {
             <Progress value={Number(avgCoverage)} tone={Number(avgCoverage) >= 80 ? 'success' : 'warning'} />
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Quality Gates</span>
               <span className="font-mono text-base font-bold tabular-nums">
                 {qualityMetrics.filter((q) => q.qualityGate === 'Passed').length}/{qualityMetrics.length} Passed
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Avg Coverage</span>
               <span className="font-mono text-base font-bold tabular-nums">{avgCoverage}%</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Technical Debt</span>
               <span className="font-mono text-base font-bold tabular-nums">{totalDebt}h</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Bugs / Vulns</span>
               <span className="font-mono text-base font-bold tabular-nums">
                 {totalBugs} / {totalVulns}
@@ -739,14 +751,14 @@ export function DashboardPage() {
         </Card>
 
         <Card className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <h2 className="text-[15px] font-semibold flex items-center gap-2.5">
               <span className="w-9 h-8 rounded-lg bg-gradient-to-b from-[#FFF4EB] to-[#FFE7D4] dark:from-[#402515] dark:to-[#2E1A0E] border border-[#F8C398] dark:border-[#7A4421] text-[#D4550C] dark:text-[#FB923C] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                 <Workflow className="w-4 h-4 stroke-[2.15]" />
               </span>
               <span>CI/CD Stability</span>
             </h2>
-            <Link to="/cicd" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/cicd" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               Pipelines →
             </Link>
           </div>
@@ -758,21 +770,21 @@ export function DashboardPage() {
             <Progress value={Number(buildPassRate)} tone={Number(buildPassRate) >= 85 ? 'success' : 'warning'} />
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Build Success Rate</span>
               <span className="font-mono text-base font-bold tabular-nums">{buildPassRate}%</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Failed Builds</span>
               <span className="font-mono text-base font-bold text-[#D9534F] tabular-nums">{failedBuilds}</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Avg Duration</span>
               <span className="font-mono text-base font-bold tabular-nums">
                 {Math.floor(avgBuildSec / 60)}m {avgBuildSec % 60}s
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#8A93A4] dark:text-[#707D94] block">Total Runs</span>
               <span className="font-mono text-base font-bold tabular-nums">{builds.length}</span>
             </div>
@@ -780,7 +792,7 @@ export function DashboardPage() {
         </Card>
 
         <Card className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <h2 className="text-[15px] font-semibold flex items-center gap-2.5">
               <span className="w-9 h-8 rounded-lg bg-gradient-to-b from-[#FFF0F0] to-[#FDE2E2] dark:from-[#3D1A1C] dark:to-[#2B1214] border border-[#F6B4B4] dark:border-[#752D30] text-[#C83733] dark:text-[#F87171] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-4 h-4 stroke-[2.15]" />
@@ -789,7 +801,7 @@ export function DashboardPage() {
                 Risk Overview {selectedStage ? `· ${selectedStage}` : ''}
               </span>
             </h2>
-            <Link to="/risks" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+            <Link to="/risks" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               View all risks →
             </Link>
           </div>
@@ -806,12 +818,12 @@ export function DashboardPage() {
                 {highRiskCount}
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
               <span className="text-[#5E687B] dark:text-[#8B97AE] block">Medium</span>
               <span className="font-mono text-lg font-bold tabular-nums">{mediumRiskCount}</span>
             </div>
           </div>
-          <div className="pt-2 border-t border-[#EAEDF2] dark:border-white/10 text-xs text-[#5E687B] dark:text-[#8B97AE] leading-relaxed">
+          <div className="pt-2 border-t border-[var(--border-subtle)] dark:border-white/10 text-xs text-[#5E687B] dark:text-[#8B97AE] leading-relaxed">
             {stageFilteredRisks[0] ? (
               <>
                 Top priority: <span className="font-medium text-[#1D222B] dark:text-[#F1F5F9]">{stageFilteredRisks[0].title}</span>
@@ -829,7 +841,7 @@ export function DashboardPage() {
           title={selectedStage ? `Nexus Insights · Filtered by ${selectedStage}` : 'Nexus Insights'}
           description="Correlated engineering signals and recommended operational actions."
           action={
-            <Link to="/copilot" className="text-xs font-medium text-[#E87524] hover:underline">
+            <Link to="/copilot" className="text-xs font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline">
               Ask Engineering Copilot →
             </Link>
           }
@@ -851,14 +863,14 @@ export function DashboardPage() {
                 </p>
               </div>
 
-              <div className="relative z-10 pt-3 border-t border-[#EAEDF2] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="relative z-10 pt-3 border-t border-[var(--border-subtle)] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-mono text-[11px] text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
                   {insight.supportingMetric}
                 </span>
                 <button
                   type="button"
                   onClick={() => navigate(insight.targetRoute)}
-                  className="font-medium text-[#E87524] hover:underline inline-flex items-center gap-1 active:scale-[0.98] cursor-pointer"
+                  className="font-medium text-[var(--accent-primary)] dark:text-[#E87524] hover:underline inline-flex items-center gap-1 active:scale-[0.98] cursor-pointer"
                 >
                   <span>Investigate</span>
                   <ArrowRight className="w-3 h-3" />

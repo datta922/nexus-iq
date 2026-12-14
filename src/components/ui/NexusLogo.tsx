@@ -104,10 +104,10 @@ export function NexusLogo({
           className={cn(
             'font-display font-bold tracking-tight whitespace-nowrap leading-none',
             textSizes[size],
-            onDarkBg ? 'text-white' : 'text-[#20242D] dark:text-[#F1F4F9]'
+            onDarkBg ? 'text-white' : 'text-[var(--text-primary)] dark:text-[#F1F4F9]'
           )}
         >
-          Nexus<span className="text-[#E87524] dark:text-[#FB923C]">IQ</span>
+          Nexus<span className={onDarkBg ? 'text-[#FB923C]' : 'text-[var(--accent-primary)] dark:text-[#FB923C]'}>IQ</span>
         </span>
       )}
     </div>

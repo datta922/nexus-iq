@@ -215,7 +215,7 @@ export function ProjectDetailPage() {
                 </Card>
 
                 <Card spotlight className="space-y-4">
-                  <div className="relative z-10 pb-3 border-b border-[#EAEDF2] dark:border-white/10">
+                  <div className="relative z-10 pb-3 border-b border-[var(--border-subtle)] dark:border-white/10">
                     <h2 className="text-[15px] font-semibold">Project Investment Mix</h2>
                     <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
                       Engineering effort allocation across roadmap work, tech debt, AI tooling, and bugs
@@ -233,7 +233,7 @@ export function ProjectDetailPage() {
                 <Card className="space-y-3">
                   <h2 className="text-[15px] font-semibold">Connected Integration Context</h2>
                   <div className="grid sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 flex items-center gap-3">
+                    <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 flex items-center gap-3">
                       <span className="w-10 h-8 rounded-lg bg-gradient-to-b from-[#2A3040] to-[#1D222E] dark:from-[#333E54] dark:to-[#242C3D] border border-[#3B445B] dark:border-[#566585] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-center shrink-0">
                         <GitBranch className="w-4 h-4 stroke-[2.15]" />
                       </span>
@@ -242,7 +242,7 @@ export function ProjectDetailPage() {
                         <div className="font-mono text-[#5E687B] dark:text-[#8B97AE] truncate">{project.repository}</div>
                       </div>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 flex items-center gap-3">
+                    <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 flex items-center gap-3">
                       <span className="w-10 h-8 rounded-lg bg-gradient-to-b from-[#EDF4FF] to-[#DFECFF] dark:from-[#1C365E] dark:to-[#142746] border border-[#ADCFFF] dark:border-[#3464A6] text-[#0052CC] dark:text-[#60A5FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                         <Kanban className="w-4 h-4 stroke-[2.15]" />
                       </span>
@@ -251,7 +251,7 @@ export function ProjectDetailPage() {
                         <div className="font-mono text-[#5E687B] dark:text-[#8B97AE] truncate">{project.key} · {sprint.name.split('—')[0].trim()}</div>
                       </div>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 flex items-center gap-3">
+                    <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 flex items-center gap-3">
                       <span className="w-10 h-8 rounded-lg bg-gradient-to-b from-[#E9FBF3] to-[#D9F5E9] dark:from-[#153C2E] dark:to-[#0E2B21] border border-[#9AE1C4] dark:border-[#266E54] text-[#098257] dark:text-[#34D399] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                         <ShieldCheck className="w-4 h-4 stroke-[2.15]" />
                       </span>
@@ -262,7 +262,7 @@ export function ProjectDetailPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 flex items-center gap-3">
+                    <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 flex items-center gap-3">
                       <span className="w-10 h-8 rounded-lg bg-gradient-to-b from-[#FFF4EB] to-[#FFE7D4] dark:from-[#402515] dark:to-[#2E1A0E] border border-[#F8C398] dark:border-[#7A4421] text-[#D4550C] dark:text-[#FB923C] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                         <Workflow className="w-4 h-4 stroke-[2.15]" />
                       </span>
@@ -280,7 +280,7 @@ export function ProjectDetailPage() {
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15px] font-semibold">Team Members</h2>
                     {team && (
-                      <Link to={`/teams/${team.id}`} className="text-xs text-[#E87524] hover:underline">
+                      <Link to={`/teams/${team.id}`} className="text-xs text-[var(--accent-primary)] dark:text-[#E87524] hover:underline">
                         {team.name}
                       </Link>
                     )}
@@ -305,7 +305,7 @@ export function ProjectDetailPage() {
 
           {activeTab === 'delivery' && (
             <Card className="flex flex-col gap-4">
-              <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
+              <div className="pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10 space-y-0.5">
                 <h2 className="text-[15px] font-semibold">Delivery Velocity &amp; Lead Time Trend</h2>
                 <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Weekly deployments, lead time, and completed item throughput</p>
               </div>
@@ -331,7 +331,7 @@ export function ProjectDetailPage() {
                     {sprint.completedPoints} / {sprint.plannedPoints} story points completed
                   </p>
                 </div>
-                <Link to="/sprints" className="text-xs text-[#E87524] hover:underline">Open Sprint Intelligence →</Link>
+                <Link to="/sprints" className="text-xs text-[var(--accent-primary)] dark:text-[#E87524] hover:underline">Open Sprint Intelligence →</Link>
               </div>
               <div className="divide-y divide-[#E3E7EF] dark:divide-white/10">
                 {sprint.issues.map((issue) => (
@@ -381,23 +381,23 @@ export function ProjectDetailPage() {
               <h2 className="text-[15px] font-semibold">SonarQube Quality Metrics</h2>
               {quality ? (
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-                  <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10">
+                  <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10">
                     <span className="text-[#8A93A4] block">Gate</span>
                     <div className="mt-1"><StatusBadge label={quality.qualityGate} tone={getToneForValue(quality.qualityGate)} /></div>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10">
+                  <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10">
                     <span className="text-[#8A93A4] block">Coverage</span>
                     <span className="font-mono text-lg font-bold tabular-nums">{quality.coverage}%</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10">
+                  <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10">
                     <span className="text-[#8A93A4] block">Tech Debt</span>
                     <span className="font-mono text-lg font-bold tabular-nums">{quality.technicalDebtHours}h</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10">
+                  <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10">
                     <span className="text-[#8A93A4] block">Bugs</span>
                     <span className="font-mono text-lg font-bold tabular-nums">{quality.bugs}</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10">
+                  <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10">
                     <span className="text-[#8A93A4] block">Duplications</span>
                     <span className="font-mono text-lg font-bold tabular-nums">{quality.duplications}%</span>
                   </div>

@@ -13,7 +13,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { preferences } = useAuth();
 
   return (
-    <div className="min-h-screen flex bg-[#F6F8FC] dark:bg-[#070A12] text-[#1D222B] dark:text-[#F1F5F9]">
+    <div className="min-h-screen flex bg-[var(--bg-canvas)] dark:bg-[#070A12] text-[var(--text-primary)] dark:text-[#F1F5F9]">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         onOpenHelp={() => setHelpOpen(true)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 nx-canvas-grid">
         <Topbar
           onOpenMobileMenu={() => setMobileOpen(true)}
           onOpenHelp={() => setHelpOpen(true)}
