@@ -65,8 +65,8 @@ export function CICDPage() {
   const columns: ColumnDef<Build>[] = [
     { key: 'id', header: 'Build ID', sortValue: (r) => r.buildNumber, render: (r) => <span className="font-mono text-xs font-semibold">#{r.buildNumber}</span> },
     { key: 'pipeline', header: 'Pipeline', sortValue: (r) => r.pipeline, render: (r) => <span className="font-medium">{r.pipeline}</span> },
-    { key: 'branch', header: 'Branch', sortValue: (r) => r.branch, render: (r) => <span className="font-mono text-xs text-[#697386]">{r.branch}</span> },
-    { key: 'commit', header: 'Commit', render: (r) => <span className="font-mono text-xs">{r.commitHash}</span> },
+    { key: 'branch', header: 'Branch', sortValue: (r) => r.branch, render: (r) => <span className="font-display font-medium text-xs text-[#64748B]">{r.branch}</span> },
+    { key: 'commit', header: 'Commit', render: (r) => <span className="font-display font-semibold text-xs">{r.commitHash}</span> },
     { key: 'actor', header: 'Triggered By', sortValue: (r) => r.triggeredBy, render: (r) => r.triggeredBy },
     { key: 'started', header: 'Started', sortValue: (r) => r.startedAt, render: (r) => <span className="text-xs whitespace-nowrap">{formatRelativeTime(r.startedAt)}</span> },
     { key: 'duration', header: 'Duration', align: 'right', sortValue: (r) => r.durationSec, render: (r) => `${Math.floor(r.durationSec / 60)}m ${r.durationSec % 60}s` },
@@ -124,7 +124,7 @@ export function CICDPage() {
               <span className="text-xs font-semibold truncate">{p.pipeline}</span>
               <StatusBadge label={p.status} tone={getToneForValue(p.status)} />
             </div>
-            <div className="text-[11px] text-[#9299A5] font-mono truncate">{p.repository.split('/')[1]}</div>
+            <div className="text-xs text-[#64748B] font-display font-medium truncate">{p.repository.split('/')[1]}</div>
             <div className="mt-2 flex items-center justify-between text-xs text-[#697386] dark:text-[#9299A5] tabular-nums">
               <span>{formatRelativeTime(p.startedAt)}</span>
               <span>{Math.floor(p.durationSec / 60)}m {p.durationSec % 60}s</span>
@@ -249,7 +249,7 @@ export function CICDPage() {
                   <div key={st.name} className="p-3 rounded-lg border border-[#E5E8ED] dark:border-[#262E3D] flex items-center justify-between gap-2">
                     <div>
                       <div className="font-medium">{st.name}</div>
-                      <div className="text-[11px] text-[#9299A5] tabular-nums">{st.durationSec}s</div>
+                      <div className="text-xs text-[#9299A5] tabular-nums">{st.durationSec}s</div>
                     </div>
                     <StatusBadge label={st.status} tone={getToneForValue(st.status)} />
                   </div>
@@ -259,7 +259,7 @@ export function CICDPage() {
 
             <div className="space-y-2">
               <h3 className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">Illustrative Build Logs</h3>
-              <pre className="p-3.5 rounded-lg bg-[#20242D] text-[#E2E8F0] font-mono text-[11px] overflow-x-auto leading-relaxed">
+              <pre className="p-3.5 rounded-lg bg-[#20242D] text-[#E2E8F0] text-xs overflow-x-auto leading-relaxed">
                 {selectedBuild.logs.join('\n')}
               </pre>
             </div>

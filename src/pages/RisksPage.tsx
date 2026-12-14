@@ -101,7 +101,7 @@ export function RisksPage() {
       render: (r) => (
         <div className="max-w-[280px]">
           <div className="font-semibold text-[#252A34] dark:text-[#F1F4F9] truncate">{r.title}</div>
-          <div className="text-[11px] text-[#9299A5] font-mono">{r.id}</div>
+          <div className="text-xs text-[#64748B] font-display font-semibold">{r.id}</div>
         </div>
       ),
     },

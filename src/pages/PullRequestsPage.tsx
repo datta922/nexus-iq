@@ -116,7 +116,7 @@ export function PullRequestsPage() {
       render: (r) => (
         <div className="max-w-[280px]">
           <div className="font-medium truncate">{r.title}</div>
-          <div className="text-[11px] text-[#9299A5] font-mono">+{r.additions} / -{r.deletions}</div>
+          <div className="text-xs text-[#64748B] font-display font-medium">+{r.additions} / -{r.deletions}</div>
         </div>
       ),
     },
@@ -202,7 +202,7 @@ export function PullRequestsPage() {
                       <span className={cn('w-2 h-2 rounded-full shrink-0', accent.dot)} />
                       {stage}
                     </span>
-                    <span className="text-[11px] font-mono text-[#9299A5] tabular-nums">{pct}%</span>
+                    <span className="text-xs font-display font-semibold text-[#64748B] tabular-nums">{pct}%</span>
                   </div>
                   <div className="font-display text-2xl font-bold tabular-nums text-[#252A34] dark:text-[#F1F4F9]">
                     {count}
@@ -307,7 +307,7 @@ export function PullRequestsPage() {
           <div className="space-y-5 text-xs">
             <div className="flex items-center gap-2">
               <StatusBadge label={selectedPr.status} tone={getToneForValue(selectedPr.status)} />
-              <span className="font-mono text-[#697386]">
+              <span className="font-display font-medium text-[#64748B]">
                 +{selectedPr.additions} / -{selectedPr.deletions} lines
               </span>
             </div>

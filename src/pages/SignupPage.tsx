@@ -216,7 +216,7 @@ export function SignupPage() {
                         style={{ width: `${strength.score}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-[var(--text-muted)] dark:text-[#9299A5]">
+                    <p className="text-xs text-[var(--text-muted)] dark:text-[#9299A5]">
                       Strength: <span className="font-medium text-[var(--text-primary)] dark:text-[#E2E8F0]">{strength.label}</span>
                     </p>
                   </div>

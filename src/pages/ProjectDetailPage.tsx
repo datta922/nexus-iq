@@ -239,7 +239,7 @@ export function ProjectDetailPage() {
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold">GitHub Repository</div>
-                        <div className="font-mono text-[#5E687B] dark:text-[#8B97AE] truncate">{project.repository}</div>
+                        <div className="font-display font-medium text-[#475569] dark:text-[#94A3B8] truncate">{project.repository}</div>
                       </div>
                     </div>
                     <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 flex items-center gap-3">
@@ -248,7 +248,7 @@ export function ProjectDetailPage() {
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold">Jira Project Key</div>
-                        <div className="font-mono text-[#5E687B] dark:text-[#8B97AE] truncate">{project.key} · {sprint.name.split('—')[0].trim()}</div>
+                        <div className="font-display font-medium text-[#475569] dark:text-[#94A3B8] truncate">{project.key} · {sprint.name.split('—')[0].trim()}</div>
                       </div>
                     </div>
                     <div className="p-3 rounded-lg bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 flex items-center gap-3">
@@ -257,7 +257,7 @@ export function ProjectDetailPage() {
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold">SonarQube Gate</div>
-                        <div className="font-mono text-[#5E687B] dark:text-[#8B97AE] truncate tabular-nums">
+                        <div className="font-display font-medium text-[#475569] dark:text-[#94A3B8] truncate tabular-nums">
                           {quality ? `${quality.qualityGate} (${quality.coverage}% cov)` : 'Pending analysis'}
                         </div>
                       </div>
@@ -268,7 +268,7 @@ export function ProjectDetailPage() {
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold">Jenkins Pipelines</div>
-                        <div className="font-mono text-[#5E687B] dark:text-[#8B97AE] truncate tabular-nums">{builds.length} recent builds tracked</div>
+                        <div className="font-display font-medium text-[#475569] dark:text-[#94A3B8] truncate tabular-nums">{builds.length} recent builds tracked</div>
                       </div>
                     </div>
                   </div>
@@ -288,12 +288,12 @@ export function ProjectDetailPage() {
                   <ul className="divide-y divide-[#E3E7EF] dark:divide-white/10">
                     {(team?.members || []).map((m) => (
                       <li key={m.id} className="py-2.5 flex items-center gap-2.5 text-xs">
-                        <span className="w-7 h-7 rounded-full bg-[#20242D] dark:bg-[#151C2F] border border-transparent dark:border-white/15 text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-full bg-[#20242D] dark:bg-[#151C2F] border border-transparent dark:border-white/15 text-white font-mono text-xs font-semibold flex items-center justify-center shrink-0">
                           {m.avatarInitials}
                         </span>
                         <div className="min-w-0">
                           <div className="font-medium truncate">{m.name}</div>
-                          <div className="text-[11px] text-[#8A93A4] dark:text-[#707D94] truncate">{m.role}</div>
+                          <div className="text-xs text-[#8A93A4] dark:text-[#707D94] truncate">{m.role}</div>
                         </div>
                       </li>
                     ))}
@@ -327,7 +327,7 @@ export function ProjectDetailPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-[15px] font-semibold">{sprint.name}</h2>
-                  <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
+                  <p className="text-[13px] font-display font-medium text-[#475569] dark:text-[#94A3B8] tabular-nums">
                     {sprint.completedPoints} / {sprint.plannedPoints} story points completed
                   </p>
                 </div>
@@ -337,11 +337,11 @@ export function ProjectDetailPage() {
                 {sprint.issues.map((issue) => (
                   <div key={issue.key} className="py-2.5 flex items-center justify-between gap-4 text-xs">
                     <div className="min-w-0">
-                      <span className="font-mono text-[#8A93A4] mr-2">{issue.key}</span>
+                      <span className="font-display font-semibold text-[#64748B] mr-2">{issue.key}</span>
                       <span className="font-medium">{issue.summary}</span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono tabular-nums text-[#5E687B] dark:text-[#A1ADC2]">{issue.storyPoints} pts</span>
+                      <span className="font-display font-semibold tabular-nums text-[#475569] dark:text-[#A1ADC2]">{issue.storyPoints} pts</span>
                       <StatusBadge label={issue.status} tone={getToneForValue(issue.status)} />
                     </div>
                   </div>
@@ -361,10 +361,10 @@ export function ProjectDetailPage() {
                     <div key={pr.id} className="py-3 flex items-center justify-between gap-4 text-xs">
                       <div className="min-w-0">
                         <div className="font-semibold">
-                          <span className="font-mono text-[#8A93A4] mr-1.5">{pr.id}</span>
+                          <span className="font-display font-semibold text-[#64748B] mr-1.5">{pr.id}</span>
                           {pr.title}
                         </div>
-                        <div className="text-[#8A93A4] font-mono mt-0.5 tabular-nums">
+                        <div className="text-[#64748B] font-display font-medium mt-0.5 tabular-nums">
                           Author: {pr.author} · Reviewer: {pr.reviewer} · Age {pr.ageHours}h
                         </div>
                       </div>
@@ -419,9 +419,9 @@ export function ProjectDetailPage() {
                     <div key={b.id} className="py-3 flex items-center justify-between gap-4 text-xs">
                       <div>
                         <div className="font-semibold">
-                          {b.pipeline} <span className="font-mono">#{b.buildNumber}</span>
+                          {b.pipeline} <span className="font-display font-semibold">#{b.buildNumber}</span>
                         </div>
-                        <div className="text-[#8A93A4] font-mono tabular-nums">
+                        <div className="text-[#64748B] font-display font-medium tabular-nums">
                           {b.branch} ({b.commitHash}) · {formatRelativeTime(b.startedAt)} · {b.durationSec}s
                         </div>
                       </div>

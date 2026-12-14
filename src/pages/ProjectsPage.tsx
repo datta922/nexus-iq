@@ -150,7 +150,7 @@ export function ProjectsPage() {
       render: (r) => (
         <div className="min-w-[180px]">
           <div className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">{r.name}</div>
-          <div className="text-[11px] text-[#9299A5] font-mono">{r.repository}</div>
+          <div className="text-xs text-[#64748B] font-display font-medium">{r.repository}</div>
         </div>
       ),
     },
@@ -202,7 +202,7 @@ export function ProjectsPage() {
       sortValue: (r) => r.progress,
       render: (r) => (
         <div className="w-28 space-y-1">
-          <div className="flex justify-between text-[11px] tabular-nums">
+          <div className="flex justify-between text-xs tabular-nums">
             <span>{r.progress}%</span>
           </div>
           <Progress value={r.progress} tone={r.health === 'Critical' ? 'danger' : r.health === 'Needs Attention' ? 'warning' : 'success'} />

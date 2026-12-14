@@ -164,7 +164,7 @@ function MarqueeIntegrationBadge({ name }: { name: 'GitHub' | 'Jira' | 'Linear' 
   if (name === 'GitHub' || name === 'Jira' || name === 'SonarQube' || name === 'Jenkins') {
     const providerKey = name.toLowerCase() as 'github' | 'jira' | 'sonarqube' | 'jenkins';
     return (
-      <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320] shadow-[var(--shadow-card)] shrink-0">
+      <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320] shadow-[var(--shadow-card)]">
         <ProviderIcon provider={providerKey} className="w-8 h-8 rounded-lg" />
         <span className="font-display text-sm font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9] whitespace-nowrap">
           {name}
@@ -175,7 +175,7 @@ function MarqueeIntegrationBadge({ name }: { name: 'GitHub' | 'Jira' | 'Linear' 
 
   if (name === 'Linear') {
     return (
-      <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320] shadow-[var(--shadow-card)] shrink-0">
+      <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320] shadow-[var(--shadow-card)]">
         <span className="w-8 h-8 rounded-lg bg-[#EFF6FF] dark:bg-[#1E2347] border border-blue-200 dark:border-[#3E4A89] text-[#2563EB] dark:text-[#818CF8] flex items-center justify-center shrink-0">
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M3.17 13.38a9.97 9.97 0 0 0 7.45 7.45l-7.45-7.45Zm-1.08-3.04a10.03 10.03 0 0 0 .25 2.02l9.3 9.3c.66.15 1.34.24 2.02.25L2.09 10.34Zm1.55-3.44 13.46 13.46c.5-.26.98-.57 1.43-.91L4.55 5.47c-.34.45-.65.93-.91 1.43ZM7.01 3.74l13.25 13.25A9.97 9.97 0 0 0 7.01 3.74Z" />
@@ -189,7 +189,7 @@ function MarqueeIntegrationBadge({ name }: { name: 'GitHub' | 'Jira' | 'Linear' 
   }
 
   return (
-    <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320] shadow-[var(--shadow-card)] shrink-0">
+    <div className="flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320] shadow-[var(--shadow-card)]">
       <span className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-[#3A172B] border border-teal-200 dark:border-[#6D284F] text-[#0D9488] dark:text-[#F472B6] flex items-center justify-center shrink-0">
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5Z" />
@@ -392,7 +392,7 @@ export function LandingPage() {
                     <ArrowDownRight className="w-3.5 h-3.5" />24%
                   </span>
                 </div>
-                <span className="text-[11px] text-[var(--text-muted)] dark:text-[#707D94]">Across 6 active services</span>
+                <span className="text-xs text-[var(--text-muted)] dark:text-[#707D94]">Across 6 active services</span>
               </div>
               <div className="p-4 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0E1320]/90 shadow-[var(--shadow-card)] space-y-1.5">
                 <span className="text-xs font-medium text-[var(--text-secondary)] dark:text-[#A1ADC2]">AI-Assisted Code Share</span>
@@ -402,7 +402,7 @@ export function LandingPage() {
                     <ArrowUpRight className="w-3.5 h-3.5" />+11 pts
                   </span>
                 </div>
-                <span className="text-[11px] text-[var(--text-muted)] dark:text-[#707D94]">With 88.2% test coverage</span>
+                <span className="text-xs text-[var(--text-muted)] dark:text-[#707D94]">With 88.2% test coverage</span>
               </div>
             </div>
           </div>
@@ -429,10 +429,10 @@ export function LandingPage() {
                 <div className="flex items-center gap-3">
                   <NexusLogo size="sm" collapsed />
                   <div>
-                    <div className="text-xs font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9]">
+                    <div className="text-[13px] font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9]">
                       Interactive Product Sandbox
                     </div>
-                    <div className="text-[11px] font-mono text-[var(--text-muted)] dark:text-[#707D94]">
+                    <div className="text-xs font-display font-medium text-[var(--text-muted)] dark:text-[#8B97AE]">
                       Acme Core Engineering · Live Simulation
                     </div>
                   </div>
@@ -528,8 +528,8 @@ export function LandingPage() {
                                   : 'bg-[var(--bg-surface-subtle)] dark:bg-[#0B0F1A] border-[var(--border-subtle)] dark:border-white/10'
                               )}
                             >
-                              <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                                <span className="text-[var(--text-muted)] dark:text-[#707D94]">Stage 0{idx + 1}</span>
+                              <div className="flex items-center justify-between text-xs font-display font-semibold mb-1">
+                                <span className="text-[var(--text-muted)] dark:text-[#8B97AE]">Stage 0{idx + 1}</span>
                                 <span
                                   className={cn(
                                     'font-semibold',
@@ -556,12 +556,12 @@ export function LandingPage() {
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 text-xs">
                             <GitMerge className="w-4 h-4 text-[var(--accent-primary)] dark:text-[#E87524] shrink-0" />
-                            <span className="font-mono text-[var(--text-muted)] dark:text-[#707D94]">PR-421</span>
+                            <span className="font-display font-semibold text-[var(--text-muted)] dark:text-[#8B97AE]">PR-421</span>
                             <span className="font-semibold text-[var(--text-primary)] dark:text-white truncate">
                               feat(settlement): idempotent retry lease guard
                             </span>
                           </div>
-                          <div className="text-[11px] font-mono text-[var(--text-secondary)] dark:text-[#A1ADC2] tabular-nums">
+                          <div className="text-xs font-display font-medium text-[var(--text-secondary)] dark:text-[#A1ADC2] tabular-nums">
                             nexusiq-org/core-payments-api · +184 / -42 LOC · Pickup 1.4h
                           </div>
                         </div>
@@ -622,19 +622,19 @@ export function LandingPage() {
                       </p>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] space-y-1">
-                          <span className="text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2]">AI PR Share</span>
+                          <span className="text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2]">AI PR Share</span>
                           <div className="font-mono text-xl font-bold text-[var(--text-primary)] dark:text-white tabular-nums">42%</div>
-                          <span className="text-[11px] font-mono text-emerald-700 dark:text-[#22C58B]">+11 pts MoM</span>
+                          <span className="text-xs font-mono text-emerald-700 dark:text-[#22C58B]">+11 pts MoM</span>
                         </div>
                         <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] space-y-1">
-                          <span className="text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2]">Cycle Speedup</span>
+                          <span className="text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2]">Cycle Speedup</span>
                           <div className="font-mono text-xl font-bold text-[var(--text-primary)] dark:text-white tabular-nums">-24%</div>
-                          <span className="text-[11px] font-mono text-emerald-700 dark:text-[#22C58B]">1.8d median</span>
+                          <span className="text-xs font-mono text-emerald-700 dark:text-[#22C58B]">1.8d median</span>
                         </div>
                         <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface-subtle)] dark:bg-[#151C2F] space-y-1">
-                          <span className="text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2]">Rework Rate</span>
+                          <span className="text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2]">Rework Rate</span>
                           <div className="font-mono text-xl font-bold text-[var(--text-primary)] dark:text-white tabular-nums">3.8%</div>
-                          <span className="text-[11px] font-mono text-[var(--accent-primary)] dark:text-[#56A3F5]">Within SLA</span>
+                          <span className="text-xs font-mono text-[var(--accent-primary)] dark:text-[#56A3F5]">Within SLA</span>
                         </div>
                       </div>
                     </div>
@@ -642,7 +642,7 @@ export function LandingPage() {
                     <div className="lg:col-span-6 p-4 rounded-xl border border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface-subtle)] dark:bg-[#0B0F1A] space-y-3">
                       <div className="flex items-center justify-between text-xs pb-2 border-b border-[var(--border-subtle)] dark:border-white/10">
                         <span className="font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9]">Team AI Utilization vs Cycle Time</span>
-                        <span className="font-mono text-[11px] text-[var(--text-muted)]">Last 30d</span>
+                        <span className="font-mono text-xs text-[var(--text-muted)]">Last 30d</span>
                       </div>
                       {[
                         { team: 'Commerce & Checkout', share: 52, cycle: '1.4d' },
@@ -655,7 +655,7 @@ export function LandingPage() {
                           <div className="col-span-4 h-2 rounded-full bg-white dark:bg-[#151C2F] overflow-hidden border border-[var(--border-subtle)]/50 dark:border-transparent">
                             <div className="h-full rounded-full bg-[var(--accent-primary)] dark:bg-[#8B5CF6]" style={{ width: `${row.share}%` }} />
                           </div>
-                          <span className="col-span-3 font-mono text-right text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2] tabular-nums">
+                          <span className="col-span-3 font-mono text-right text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2] tabular-nums">
                             {row.share}% · {row.cycle}
                           </span>
                         </div>
@@ -716,7 +716,7 @@ export function LandingPage() {
                               <span>{item.label}</span>
                             </div>
                             <div className="mt-1 font-mono text-xl font-bold text-[var(--text-primary)] dark:text-white tabular-nums">{item.pct}%</div>
-                            <div className="font-mono text-[11px] text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
+                            <div className="font-mono text-xs text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
                               {item.fte} · {item.delta}
                             </div>
                           </button>
@@ -778,7 +778,7 @@ export function LandingPage() {
                               <div className="flex items-center gap-2">
                                 <span
                                   className={cn(
-                                    'px-2 py-0.5 rounded border font-mono text-[11px] font-semibold',
+                                    'px-2 py-0.5 rounded border font-mono text-xs font-semibold',
                                     risk.severity === 'Critical'
                                       ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-transparent dark:border-transparent dark:text-[#F26D69]'
                                       : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-transparent dark:border-transparent dark:text-[#F5B335]'
@@ -786,12 +786,12 @@ export function LandingPage() {
                                 >
                                   {risk.severity}
                                 </span>
-                                <span className="font-mono text-[var(--text-muted)]">{risk.id}</span>
+                                <span className="font-display font-semibold text-[var(--text-muted)]">{risk.id}</span>
                                 <span className="font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9]">
                                   {risk.title}
                                 </span>
                               </div>
-                              <p className="font-mono text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2]">
+                              <p className="font-display font-medium text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2]">
                                 {risk.evidence}
                               </p>
                             </div>
@@ -821,18 +821,18 @@ export function LandingPage() {
                 {/* Live Simulated Telemetry Strip */}
                 <div className="pt-4 border-t border-[var(--border-subtle)] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-teal-700 dark:text-[#22C58B] shrink-0">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-teal-700 dark:text-[#22C58B] shrink-0">
                       <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-70" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-current" />
                       </span>
                       Live Signal
                     </span>
-                    <span className="font-mono text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2] truncate">
+                    <span className="font-display font-medium text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2] truncate">
                       {liveEvent.tool} · {liveEvent.detail}
                     </span>
                   </div>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)] dark:text-[#707D94] tabular-nums shrink-0">
+                  <span className="font-display font-medium text-xs text-[var(--text-muted)] dark:text-[#8B97AE] tabular-nums shrink-0">
                     {liveEvent.time} · Correlated automatically
                   </span>
                 </div>
@@ -842,24 +842,22 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Infinite-Scrolling SaaS Integration Marquee */}
-      <section id="integrations" className="py-10 border-b border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0B0F1A] overflow-hidden">
+      {/* Connected SaaS Integrations Strip (each integration shown once) */}
+      <section id="integrations" className="py-10 border-b border-[var(--border-subtle)] dark:border-white/10 bg-[var(--bg-surface)] dark:bg-[#0B0F1A]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] dark:text-[#A1ADC2]">
+          <p className="text-sm font-display font-bold uppercase tracking-wider text-[var(--text-secondary)] dark:text-[#A1ADC2]">
             Unified Telemetry Across Your Engineering Stack
           </p>
-          <span className="text-xs font-mono text-[var(--text-muted)] dark:text-[#707D94]">
+          <span className="text-sm font-display font-semibold text-[var(--text-muted)] dark:text-[#8B97AE]">
             Zero manual surveys · Real-time webhook sync
           </span>
         </div>
 
-        <div className="relative overflow-hidden">
-          <div className="animate-nx-marquee gap-4">
-            {(['GitHub', 'Jira', 'Linear', 'Jenkins', 'SonarQube', 'Slack', 'GitHub', 'Jira', 'Linear', 'Jenkins', 'SonarQube', 'Slack'] as const).map(
-              (tool, idx) => (
-                <MarqueeIntegrationBadge key={`${tool}-${idx}`} name={tool} />
-              )
-            )}
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {(['GitHub', 'Jira', 'Linear', 'Jenkins', 'SonarQube', 'Slack'] as const).map((tool) => (
+              <MarqueeIntegrationBadge key={tool} name={tool} />
+            ))}
           </div>
         </div>
       </section>
@@ -947,7 +945,7 @@ export function LandingPage() {
                           <span>Open live view</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Button>
-                        <span className="text-[11px] font-mono text-[var(--text-muted)] dark:text-[#707D94]">
+                        <span className="text-xs font-display font-medium text-[var(--text-muted)] dark:text-[#8B97AE]">
                           Interactive workspace route
                         </span>
                       </div>
@@ -1026,9 +1024,9 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)] dark:text-[#707D94]">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)] dark:text-[#8B97AE]">
             <span>© {new Date().getFullYear()} NexusIQ. Software Engineering Intelligence Platform.</span>
-            <span className="font-mono">Deterministic Interactive Demo</span>
+            <span className="font-display font-semibold">Deterministic Interactive Demo</span>
           </div>
         </div>
       </footer>

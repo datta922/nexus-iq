@@ -111,7 +111,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs font-mono text-[var(--text-muted)] dark:text-[#9299A5]">
+        <p className="relative z-10 text-[13px] font-display font-medium text-[var(--text-secondary)] dark:text-[#94A3B8]">
           Frontend Demonstration Mode · Session state persisted locally in browser storage.
         </p>
       </div>

@@ -112,7 +112,7 @@ export function TeamDetailPage() {
               {prs.slice(0, 4).map((pr) => (
                 <div key={pr.id} className="py-2.5 flex items-center justify-between gap-3">
                   <span className="truncate font-medium">
-                    <span className="font-mono text-[#9299A5] mr-1.5">{pr.id}</span>
+                    <span className="font-display font-semibold text-[#64748B] mr-1.5">{pr.id}</span>
                     {pr.title}
                   </span>
                   <StatusBadge label={pr.status} tone={getToneForValue(pr.status)} />
@@ -133,12 +133,12 @@ export function TeamDetailPage() {
             <ul className="divide-y divide-[#E5E8ED] dark:divide-[#262E3D]">
               {team.members.map((m) => (
                 <li key={m.id} className="py-2.5 flex items-center gap-2.5 text-xs">
-                  <span className="w-7 h-7 rounded-full bg-[#20242D] text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-[#20242D] text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     {m.avatarInitials}
                   </span>
                   <div className="min-w-0">
                     <div className="font-semibold truncate">{m.name}</div>
-                    <div className="text-[11px] text-[#697386] truncate">
+                    <div className="text-xs text-[#697386] truncate">
                       {m.role} · {m.focusArea}
                     </div>
                   </div>
@@ -153,7 +153,7 @@ export function TeamDetailPage() {
               {team.recentActivity.map((act) => (
                 <li key={act.id} className="pb-2.5 border-b last:border-b-0 border-[#E5E8ED] dark:border-[#262E3D]">
                   <p className="text-[#252A34] dark:text-[#E2E8F0] leading-relaxed">{act.text}</p>
-                  <span className="text-[11px] text-[#9299A5]">{formatRelativeTime(act.timestamp)}</span>
+                  <span className="text-xs text-[#9299A5]">{formatRelativeTime(act.timestamp)}</span>
                 </li>
               ))}
             </ul>

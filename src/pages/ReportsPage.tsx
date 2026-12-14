@@ -94,7 +94,7 @@ export function ReportsPage() {
       render: (r) => (
         <div>
           <div className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">{r.name}</div>
-          <div className="text-[11px] text-[#9299A5]">{r.period}</div>
+          <div className="text-xs text-[#9299A5]">{r.period}</div>
         </div>
       ),
     },

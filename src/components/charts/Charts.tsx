@@ -128,7 +128,7 @@ export function NexusLineChart<T extends object>({
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
           <XAxis
             dataKey={xKey}
-            tick={{ fontSize: 11, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
+            tick={{ fontSize: 12, fontWeight: 500, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
             axisLine={{ stroke: gridColor }}
             tickLine={false}
             tickMargin={10}
@@ -136,7 +136,7 @@ export function NexusLineChart<T extends object>({
             padding={{ left: 10, right: 10 }}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
+            tick={{ fontSize: 12, fontWeight: 500, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
             axisLine={false}
             tickLine={false}
             tickMargin={8}
@@ -147,7 +147,7 @@ export function NexusLineChart<T extends object>({
           <Legend
             iconType="circle"
             iconSize={8}
-            wrapperStyle={{ fontSize: '12px', paddingTop: '14px', color: tickColor }}
+            wrapperStyle={{ fontSize: '13px', paddingTop: '14px', color: tickColor }}
             formatter={(value) => <span className="text-[#475569] dark:text-[#A1ADC2]">{value}</span>}
           />
           {series.map((s, idx) => {
@@ -208,7 +208,7 @@ export function NexusAreaChart<T extends object>({
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
           <XAxis
             dataKey={xKey}
-            tick={{ fontSize: 11, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
+            tick={{ fontSize: 12, fontWeight: 500, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
             axisLine={{ stroke: gridColor }}
             tickLine={false}
             tickMargin={10}
@@ -216,7 +216,7 @@ export function NexusAreaChart<T extends object>({
             padding={{ left: 10, right: 10 }}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
+            tick={{ fontSize: 12, fontWeight: 500, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
             axisLine={false}
             tickLine={false}
             tickMargin={8}
@@ -227,7 +227,7 @@ export function NexusAreaChart<T extends object>({
           <Legend
             iconType="circle"
             iconSize={8}
-            wrapperStyle={{ fontSize: '12px', paddingTop: '14px', color: tickColor }}
+            wrapperStyle={{ fontSize: '13px', paddingTop: '14px', color: tickColor }}
             formatter={(value) => <span className="text-[#475569] dark:text-[#A1ADC2]">{value}</span>}
           />
           {series.map((s, idx) => {
@@ -282,14 +282,14 @@ export function NexusBarChart<T extends object>({
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
           <XAxis
             dataKey={xKey}
-            tick={{ fontSize: 11, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
+            tick={{ fontSize: 12, fontWeight: 500, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
             axisLine={{ stroke: gridColor }}
             tickLine={false}
             tickMargin={10}
             height={32}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
+            tick={{ fontSize: 12, fontWeight: 500, fill: tickColor, fontFamily: 'var(--nx-font-mono)' }}
             axisLine={false}
             tickLine={false}
             tickMargin={8}
@@ -303,7 +303,7 @@ export function NexusBarChart<T extends object>({
           <Legend
             iconType="circle"
             iconSize={8}
-            wrapperStyle={{ fontSize: '12px', paddingTop: '14px', color: tickColor }}
+            wrapperStyle={{ fontSize: '13px', paddingTop: '14px', color: tickColor }}
             formatter={(value) => <span className="text-[#475569] dark:text-[#A1ADC2]">{value}</span>}
           />
           {series.map((s, idx) => {
@@ -382,7 +382,7 @@ export function NexusDonutChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] dark:text-[#707D94] font-medium">
+          <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] dark:text-[#707D94] font-medium">
             {centerLabel}
           </span>
           <span className="font-mono text-lg font-bold text-[var(--text-primary)] dark:text-[#F1F5F9] tabular-nums leading-tight">
@@ -573,7 +573,7 @@ export function EngineeringInvestmentBar({
                 </span>
                 <span
                   className={cn(
-                    'font-mono text-[11px] tabular-nums font-medium',
+                    'font-display text-xs tabular-nums font-semibold',
                     delta >= 0
                       ? 'text-emerald-700 dark:text-[#34D399]'
                       : 'text-amber-700 dark:text-[#F5B335]'
@@ -605,7 +605,7 @@ export function EngineeringInvestmentBar({
             </span>
             <span className="text-[var(--text-secondary)] dark:text-[#A1ADC2] truncate">{active.summary}</span>
           </div>
-          <div className="flex items-center gap-4 font-mono tabular-nums text-[11px] shrink-0">
+          <div className="flex items-center gap-4 font-display font-medium tabular-nums text-xs shrink-0">
             <span className="text-[var(--text-secondary)] dark:text-[#A1ADC2]">
               Effort:{' '}
               <strong className="text-[var(--text-primary)] dark:text-[#F1F5F9]">
@@ -705,22 +705,22 @@ export function SdlcBottleneckBar({
                     : 'bg-[var(--bg-surface)] dark:bg-[#0E1320] border-[var(--border-subtle)] dark:border-white/10 hover:border-[var(--border-strong)] dark:hover:border-white/20'
                 )}
               >
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-display font-semibold text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
                     0{idx + 1} · {sharePct}%
                   </span>
                   <span className={cn('font-semibold', statusTextClass)}>{stage.status}</span>
                 </div>
 
-                <div className="font-semibold text-[13px] text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
+                <div className="font-semibold text-[14px] text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
                   {stage.label}
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-xl font-bold text-[var(--text-primary)] dark:text-[#F1F5F9] tabular-nums">
+                  <span className="font-display text-xl font-bold text-[var(--text-primary)] dark:text-[#F1F5F9] tabular-nums">
                     {stage.hours.toFixed(1)}h
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
+                  <span className="font-display font-medium text-xs text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
                     SLA ≤ {stage.slaHours}h
                   </span>
                 </div>
@@ -753,7 +753,7 @@ export function SdlcBottleneckBar({
                 {focused.label} Stage Telemetry
               </span>
               {selectedStageId && (
-                <span className="font-mono text-[11px] text-[var(--accent-primary)] dark:text-[#F48638]">
+                <span className="font-display font-semibold text-xs text-[var(--accent-primary)] dark:text-[#F48638]">
                   · Active Risk Filter
                 </span>
               )}
@@ -762,7 +762,7 @@ export function SdlcBottleneckBar({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="font-mono text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2]">
+            <span className="font-display font-medium text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2]">
               Focus: <strong className="text-[var(--text-primary)] dark:text-[#F1F5F9]">{focused.ownerHint}</strong>
             </span>
             {selectedStageId && (

@@ -331,11 +331,11 @@ export function DashboardPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] dark:text-[#8B97AE] -mt-4">
-        <span className="font-mono tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-secondary)] dark:text-[#94A3B8] -mt-4">
+        <span className="font-display font-semibold tracking-[-0.01em] tabular-nums">
           Live telemetry snapshot · Refreshed {formatDateTime(lastRefreshed)}
         </span>
-        <span className="font-mono tabular-nums">
+        <span className="font-display font-medium tracking-[-0.01em] tabular-nums">
           Scope: {projectId === 'all' ? `${projects.length} projects` : projects.find((p) => p.id === projectId)?.name} · {DATE_RANGE_OPTIONS.find((d) => d.value === dateRange)?.label}
         </span>
       </div>
@@ -535,7 +535,7 @@ export function DashboardPage() {
                     <ProviderIcon provider={item.provider} />
                     <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-[#1D222B] dark:text-[#F1F5F9]">{item.name}</h3>
-                      <p className="text-[11px] font-mono text-[#8A93A4] dark:text-[#707D94] truncate tabular-nums">
+                      <p className="text-[13px] font-display font-medium text-[#64748B] dark:text-[#8B97AE] truncate tabular-nums">
                         Sync {item.lastSyncAt ? formatRelativeTime(item.lastSyncAt) : 'Not synced'}
                       </p>
                     </div>
@@ -546,8 +546,8 @@ export function DashboardPage() {
                 <div className="relative z-10 grid grid-cols-2 gap-x-4 gap-y-2 pt-2.5 border-t border-[var(--border-subtle)] dark:border-white/10 text-xs">
                   {summaryRows.map((row) => (
                     <div key={row.k}>
-                      <span className="block text-[11px] text-[#8A93A4] dark:text-[#707D94]">{row.k}</span>
-                      <span className="font-mono font-semibold text-[#1D222B] dark:text-[#F1F5F9] tabular-nums">{row.v}</span>
+                      <span className="block text-xs font-medium text-[#64748B] dark:text-[#8B97AE]">{row.k}</span>
+                      <span className="font-display font-semibold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">{row.v}</span>
                     </div>
                   ))}
                 </div>
@@ -596,7 +596,7 @@ export function DashboardPage() {
           <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Sprint Health · {activeSprint.name.split('—')[0].trim()}</h2>
-              <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
+              <p className="text-[13px] font-display font-medium text-[#475569] dark:text-[#94A3B8] tabular-nums">
                 {activeSprint.completedPoints} of {activeSprint.plannedPoints} pts ({sprintPct}%)
               </p>
             </div>
@@ -660,7 +660,7 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[var(--border-subtle)] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Pull Request Intelligence</h2>
-              <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
+              <p className="text-[13px] font-display font-medium text-[#475569] dark:text-[#94A3B8] tabular-nums">
                 {openPrs.length} open · {mergedPrs.length} merged · {pendingReviews.length} pending · {avgReviewHours}h avg review
               </p>
             </div>
@@ -688,12 +688,12 @@ export function DashboardPage() {
                     className="hover:bg-[#F9FAFC] dark:hover:bg-[#151C2F]/60 cursor-pointer transition-colors"
                   >
                     <td className="px-3 py-2.5 font-medium max-w-[230px] truncate">
-                      <span className="font-mono text-[#8A93A4] mr-1.5">{pr.id}</span>
+                      <span className="font-display font-semibold text-[#64748B] mr-1.5">{pr.id}</span>
                       {pr.title}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[#5E687B] dark:text-[#8B97AE]">{pr.repository.split('/')[1]}</td>
+                    <td className="px-3 py-2.5 font-medium text-[#475569] dark:text-[#94A3B8]">{pr.repository.split('/')[1]}</td>
                     <td className="px-3 py-2.5">{pr.reviewer}</td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pr.ageHours}h</td>
+                    <td className="px-3 py-2.5 text-right font-display font-semibold tabular-nums">{pr.ageHours}h</td>
                     <td className="px-3 py-2.5">
                       <StatusBadge label={pr.status} tone={getToneForValue(pr.status)} />
                     </td>
@@ -720,7 +720,7 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#5E687B] dark:text-[#8B97AE]">
+            <div className="flex items-center justify-between text-xs text-[#5E687B] dark:text-[#8B97AE]">
               <span>Coverage Index</span>
               <span className="font-mono font-semibold tabular-nums">{avgCoverage}%</span>
             </div>
@@ -763,7 +763,7 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#5E687B] dark:text-[#8B97AE]">
+            <div className="flex items-center justify-between text-xs text-[#5E687B] dark:text-[#8B97AE]">
               <span>Pipeline Pass Rate</span>
               <span className="font-mono font-semibold tabular-nums">{buildPassRate}%</span>
             </div>
@@ -853,18 +853,18 @@ export function DashboardPage() {
               <div className="relative z-10 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge label={insight.severity} tone={getToneForValue(insight.severity)} />
-                  <span className="text-xs font-mono text-[#8A93A4]">{insight.affectedProjectName}</span>
+                  <span className="text-[13px] font-display font-semibold text-[#64748B]">{insight.affectedProjectName}</span>
                 </div>
-                <h3 className="text-[14px] font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                <h3 className="text-[15px] font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
                   {insight.title}
                 </h3>
-                <p className="text-xs text-[#5E687B] dark:text-[#A1ADC2] leading-relaxed">
+                <p className="text-[13px] text-[#475569] dark:text-[#A1ADC2] leading-relaxed">
                   {insight.explanation}
                 </p>
               </div>
 
               <div className="relative z-10 pt-3 border-t border-[var(--border-subtle)] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono text-[11px] text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
+                <span className="font-display text-[13px] font-semibold text-[#475569] dark:text-[#94A3B8] tabular-nums">
                   {insight.supportingMetric}
                 </span>
                 <button

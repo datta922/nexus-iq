@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35rem;
+}
+
 :root {
   /* Light Mode Editorial-Tech Color System */
   --bg-canvas: #F4F6F9;
@@ -40,7 +48,7 @@
   /* Typography */
   --nx-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --nx-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --nx-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --nx-font-mono: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 .dark {
@@ -91,8 +99,13 @@
     letter-spacing: -0.025em;
   }
 
-  code, pre, .font-mono {
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .font-mono {
     font-family: var(--nx-font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .tabular-nums,

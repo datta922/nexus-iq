@@ -65,7 +65,7 @@ export function QualityPage() {
 
   const columns: ColumnDef<QualityMetric>[] = [
     { key: 'project', header: 'Project', sortValue: (r) => r.projectName, render: (r) => <span className="font-semibold">{r.projectName}</span> },
-    { key: 'repo', header: 'Repository', sortValue: (r) => r.repository, render: (r) => <span className="font-mono text-xs text-[#697386]">{r.repository.split('/')[1]}</span> },
+    { key: 'repo', header: 'Repository', sortValue: (r) => r.repository, render: (r) => <span className="font-display font-medium text-xs text-[#64748B]">{r.repository.split('/')[1]}</span> },
     { key: 'gate', header: 'Quality Gate', sortValue: (r) => r.qualityGate, render: (r) => <StatusBadge label={r.qualityGate} tone={getToneForValue(r.qualityGate)} /> },
     { key: 'coverage', header: 'Coverage', align: 'right', sortValue: (r) => r.coverage, render: (r) => `${r.coverage}%` },
     { key: 'bugs', header: 'Bugs', align: 'right', sortValue: (r) => r.bugs, render: (r) => r.bugs },
@@ -242,7 +242,7 @@ export function QualityPage() {
               <div className="grid grid-cols-5 gap-2 text-center">
                 {Object.entries(selectedRow.issuesBySeverity).map(([sev, val]) => (
                   <div key={sev} className="p-2.5 rounded-lg border border-[#E5E8ED] dark:border-[#262E3D]">
-                    <div className="capitalize text-[11px] text-[#9299A5]">{sev}</div>
+                    <div className="capitalize text-xs text-[#9299A5]">{sev}</div>
                     <div className="font-bold text-sm tabular-nums mt-0.5">{val}</div>
                   </div>
                 ))}

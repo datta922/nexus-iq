@@ -205,7 +205,7 @@ export function SprintsPage() {
             <div key={m.label} className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D]">
               <div className="text-[#9299A5]">{m.label}</div>
               <div className="mt-1 text-base font-bold tabular-nums">{m.a}</div>
-              <div className="text-[11px] text-[#697386] tabular-nums">Baseline: {m.b}</div>
+              <div className="text-xs text-[#697386] tabular-nums">Baseline: {m.b}</div>
             </div>
           ))}
         </div>

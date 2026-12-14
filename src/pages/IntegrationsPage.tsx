@@ -223,7 +223,7 @@ export function IntegrationsPage() {
                     <ProviderIcon provider={item.provider} />
                     <div>
                       <h2 className="text-sm font-semibold">{item.name}</h2>
-                      <p className="text-[11px] text-[#9299A5] truncate max-w-[140px]">
+                      <p className="text-xs text-[#9299A5] truncate max-w-[140px]">
                         {item.displayName}
                       </p>
                     </div>
@@ -235,7 +235,7 @@ export function IntegrationsPage() {
                   {item.description}
                 </p>
 
-                <div className="text-[11px] text-[#9299A5]">
+                <div className="text-xs text-[#9299A5]">
                   Last sync: {item.lastSyncAt ? formatRelativeTime(item.lastSyncAt) : 'Never'}
                 </div>
               </div>
@@ -268,7 +268,7 @@ export function IntegrationsPage() {
       {/* Provider Selector Tabs + Dynamic Provider Workspace */}
       <div className="grid lg:grid-cols-12 gap-5 items-start">
         <Card padding="sm" className="lg:col-span-3 space-y-1">
-          <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9299A5]">
+          <div className="px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#9299A5]">
             Select Provider
           </div>
           {integrations.map((item) => {
@@ -289,7 +289,7 @@ export function IntegrationsPage() {
                   <ProviderIcon provider={item.provider} className="w-7 h-7" />
                   <span>{item.name}</span>
                 </span>
-                <span className="text-[11px] opacity-80">{item.status}</span>
+                <span className="text-xs opacity-80">{item.status}</span>
               </button>
             );
           })}
@@ -399,7 +399,7 @@ export function IntegrationsPage() {
                   <div key={h.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                     <div className="space-y-0.5">
                       <div className="font-medium text-[#252A34] dark:text-[#F1F4F9]">{h.summary}</div>
-                      <div className="text-[11px] text-[#9299A5]">
+                      <div className="text-xs text-[#9299A5]">
                         {formatDateTime(h.timestamp)} · {h.recordsProcessed} records · {h.durationSec}s
                       </div>
                     </div>

@@ -208,10 +208,10 @@ export function DeliveryPage() {
   const columns: ColumnDef<DeliveryRow>[] = [
     { key: 'project', header: 'Project', sortValue: (r) => r.projectName, render: (r) => <span className="font-semibold">{r.projectName}</span> },
     { key: 'team', header: 'Team', sortValue: (r) => r.teamName, render: (r) => <span>{r.teamName}</span> },
-    { key: 'completed', header: 'Completed Items', align: 'right', sortValue: (r) => r.completedItems, render: (r) => <span className="font-mono tabular-nums">{r.completedItems}</span> },
-    { key: 'leadTime', header: 'Avg Lead Time', align: 'right', sortValue: (r) => r.avgLeadTimeHours, render: (r) => <span className="font-mono tabular-nums">{r.avgLeadTimeHours}h</span> },
-    { key: 'deploys', header: 'Deployments', align: 'right', sortValue: (r) => r.deployments, render: (r) => <span className="font-mono tabular-nums">{r.deployments}</span> },
-    { key: 'cfr', header: 'Change Failure Rate', align: 'right', sortValue: (r) => r.changeFailureRate, render: (r) => <span className="font-mono tabular-nums">{r.changeFailureRate}%</span> },
+    { key: 'completed', header: 'Completed Items', align: 'right', sortValue: (r) => r.completedItems, render: (r) => <span className="font-display font-semibold tabular-nums">{r.completedItems}</span> },
+    { key: 'leadTime', header: 'Avg Lead Time', align: 'right', sortValue: (r) => r.avgLeadTimeHours, render: (r) => <span className="font-display font-semibold tabular-nums">{r.avgLeadTimeHours}h</span> },
+    { key: 'deploys', header: 'Deployments', align: 'right', sortValue: (r) => r.deployments, render: (r) => <span className="font-display font-semibold tabular-nums">{r.deployments}</span> },
+    { key: 'cfr', header: 'Change Failure Rate', align: 'right', sortValue: (r) => r.changeFailureRate, render: (r) => <span className="font-display font-semibold tabular-nums">{r.changeFailureRate}%</span> },
     { key: 'status', header: 'Status', sortValue: (r) => r.status, render: (r) => <StatusBadge label={r.status} tone={getToneForValue(r.status)} /> },
   ];
 

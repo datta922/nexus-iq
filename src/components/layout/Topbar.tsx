@@ -168,7 +168,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
               <span className="font-medium text-[var(--text-primary)] dark:text-[#F1F5F9]">
                 AI Signal Engine Active
               </span>
-              <span className="font-mono text-[11px] text-[var(--text-muted)] dark:text-[#707D94] tabular-nums">
+              <span className="font-display font-semibold text-xs text-[var(--text-muted)] dark:text-[#8B97AE] tabular-nums">
                 {activeInsights.length} signals
               </span>
             </button>
@@ -180,7 +180,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
                     <Activity className="w-3.5 h-3.5 text-teal-600 dark:text-[#22C58B]" />
                     <span>Signal Engine Telemetry</span>
                   </div>
-                  <span className="font-mono text-[11px] text-teal-700 dark:text-[#22C58B] tabular-nums">
+                  <span className="font-display font-semibold text-xs text-teal-700 dark:text-[#22C58B] tabular-nums">
                     {openRisksCount} open risks
                   </span>
                 </div>
@@ -198,7 +198,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
                       <div className="font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9] line-clamp-1">
                         {ins.title}
                       </div>
-                      <div className="font-mono text-[11px] text-[var(--text-secondary)] dark:text-[#A1ADC2] tabular-nums">
+                      <div className="font-display font-medium text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2] tabular-nums">
                         {ins.supportingMetric}
                       </div>
                     </button>
@@ -226,7 +226,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
           >
             <Search className="w-3.5 h-3.5 text-[var(--text-muted)] dark:text-[#B4BED0]" />
             <span className="hidden xl:inline">Search projects, PRs, reports...</span>
-            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 rounded text-[var(--text-muted)]">
+            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[11px] font-mono bg-white dark:bg-[#151C2F] border border-[var(--border-subtle)] dark:border-white/10 rounded text-[var(--text-muted)]">
               ⌘K
             </kbd>
           </button>
@@ -282,9 +282,9 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
                         !n.read && 'bg-[var(--accent-soft)]/60 dark:bg-[#151C2F]/60'
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] mb-0.5">
+                      <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)] mb-0.5">
                         <span className="font-semibold text-[var(--accent-primary)] dark:text-[#E87524]">{n.category}</span>
-                        <span className="font-mono tabular-nums">{formatRelativeTime(n.timestamp)}</span>
+                        <span className="font-display font-medium tabular-nums">{formatRelativeTime(n.timestamp)}</span>
                       </div>
                       <p className="text-xs font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9]">{n.title}</p>
                       <p className="text-xs text-[var(--text-secondary)] dark:text-[#A1ADC2] mt-0.5 line-clamp-2">
@@ -335,7 +335,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
                   <p className="text-xs font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
                     {session?.user.name}
                   </p>
-                  <p className="text-[11px] font-mono text-[var(--text-muted)] dark:text-[#8B97AE] truncate">
+                  <p className="text-xs font-display font-medium text-[var(--text-muted)] dark:text-[#8B97AE] truncate">
                     {session?.user.email}
                   </p>
                 </div>
@@ -408,7 +408,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
 
           <div className="space-y-4">
             <div>
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                 Projects
               </h3>
               {searchResults.matchedProjects.length === 0 ? (
@@ -437,7 +437,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                 Pull Requests
               </h3>
               {searchResults.matchedPrs.length === 0 ? (
@@ -466,7 +466,7 @@ export function Topbar({ onOpenMobileMenu, onOpenHelp }: TopbarProps) {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                 Reports
               </h3>
               {searchResults.matchedReports.length === 0 ? (

@@ -219,7 +219,7 @@ export function CopilotPage() {
                           <div className="font-medium text-[#252A34] dark:text-[#F1F4F9] truncate">
                             {conv.title}
                           </div>
-                          <div className="text-[11px] text-[#9299A5] mt-0.5">
+                          <div className="text-xs text-[#9299A5] mt-0.5">
                             {conv.messages.length} messages
                           </div>
                         </button>
@@ -342,7 +342,7 @@ export function CopilotPage() {
                     )}
                   >
                     {msg.role === 'assistant' && (
-                      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E5E8ED] dark:border-[#262E3D] text-[11px] text-[#697386]">
+                      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E5E8ED] dark:border-[#262E3D] text-xs text-[#697386]">
                         <span className="font-semibold text-[#E87524]">
                           NexusIQ Copilot · Simulated Demo Response
                         </span>
@@ -363,9 +363,9 @@ export function CopilotPage() {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3">
                         {msg.metrics.map((m) => (
                           <div key={m.label} className="p-2.5 rounded-lg bg-white dark:bg-[#161B24] border border-[#E5E8ED] dark:border-[#262E3D]">
-                            <div className="text-[11px] text-[#9299A5]">{m.label}</div>
+                            <div className="text-xs text-[#9299A5]">{m.label}</div>
                             <div className="font-bold text-sm tabular-nums mt-0.5">{m.value}</div>
-                            {m.trend && <div className="text-[11px] text-[#697386]">{m.trend}</div>}
+                            {m.trend && <div className="text-xs text-[#697386]">{m.trend}</div>}
                           </div>
                         ))}
                       </div>
@@ -373,13 +373,13 @@ export function CopilotPage() {
 
                     {msg.evidence && msg.evidence.length > 0 && (
                       <div className="mt-3 space-y-1.5">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9299A5]">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-[#9299A5]">
                           Evidence References
                         </div>
                         <div className="grid sm:grid-cols-2 gap-2">
                           {msg.evidence.map((ev, i) => (
                             <div key={i} className="p-2.5 rounded-lg bg-white dark:bg-[#161B24] border border-[#E5E8ED] dark:border-[#262E3D] text-xs">
-                              <div className="text-[11px] text-[#E87524] font-medium">{ev.source} · {ev.label}</div>
+                              <div className="text-xs text-[#E87524] font-medium">{ev.source} · {ev.label}</div>
                               <div className="font-medium mt-0.5">{ev.value}</div>
                             </div>
                           ))}
@@ -389,7 +389,7 @@ export function CopilotPage() {
 
                     {msg.recommendations && msg.recommendations.length > 0 && (
                       <div className="mt-3 space-y-1">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9299A5]">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-[#9299A5]">
                           Recommended Actions
                         </div>
                         <ul className="list-disc pl-4 space-y-1 text-xs text-[#697386] dark:text-[#A6B0C2]">
@@ -422,7 +422,7 @@ export function CopilotPage() {
                       </div>
                     )}
                   </div>
-                  <span className="text-[11px] text-[#9299A5] px-1">
+                  <span className="text-xs text-[#9299A5] px-1">
                     {formatDateTime(msg.timestamp)}
                   </span>
                 </div>
@@ -446,7 +446,7 @@ export function CopilotPage() {
                     key={p}
                     type="button"
                     onClick={() => sendMessage(p)}
-                    className="px-2.5 py-1 rounded-md border border-[#E5E8ED] dark:border-[#262E3D] text-[11px] text-[#697386] hover:border-[#E87524] hover:text-[#252A34] dark:hover:text-white cursor-pointer"
+                    className="px-2.5 py-1 rounded-md border border-[#E5E8ED] dark:border-[#262E3D] text-xs text-[#697386] hover:border-[#E87524] hover:text-[#252A34] dark:hover:text-white cursor-pointer"
                   >
                     {p}
                   </button>

@@ -74,7 +74,7 @@ export function MetricCard({
           <span className="w-6 h-6 rounded-md bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:bg-[#151C2F] dark:text-[#F48638] border border-blue-200/70 dark:border-white/10 inline-flex items-center justify-center shrink-0">
             <KpiIcon className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
-          <span className="text-[12px] font-semibold text-[var(--text-secondary)] dark:text-[#A1ADC2] leading-snug truncate">
+          <span className="text-[13px] font-semibold text-[var(--text-secondary)] dark:text-[#A1ADC2] leading-snug truncate">
             {label}
           </span>
         </div>
@@ -97,7 +97,7 @@ export function MetricCard({
             className="text-[24px] xl:text-[26px] leading-none font-bold text-[var(--text-primary)] dark:text-[#F1F5F9]"
           />
           {unit && (
-            <span className="text-[11px] font-mono font-medium text-[var(--text-muted)] dark:text-[#8B97AE] whitespace-nowrap">
+            <span className="text-xs font-mono font-medium text-[var(--text-muted)] dark:text-[#8B97AE] whitespace-nowrap">
               {unit}
             </span>
           )}
@@ -107,7 +107,7 @@ export function MetricCard({
       </div>
 
       {/* Footer Delta Row */}
-      <div className="relative z-10 flex items-center justify-between gap-2 pt-1 text-[11px]">
+      <div className="relative z-10 flex items-center justify-between gap-2 pt-1 text-xs">
         <span className={cn('inline-flex items-center gap-0.5 font-mono font-semibold tabular-nums shrink-0', trendColor)}>
           {trendDirection === 'up' && <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />}
           {trendDirection === 'down' && <ArrowDownRight className="w-3.5 h-3.5 shrink-0" />}

@@ -150,16 +150,16 @@ export function Sidebar({
               isCollapsed && 'justify-center px-1'
             )}
           >
-            <span className="w-7 h-7 rounded-md bg-[var(--accent-primary)] dark:bg-[#151C2F] border border-transparent dark:border-white/15 text-white text-[11px] font-mono font-semibold flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-md bg-[var(--accent-primary)] dark:bg-[#151C2F] border border-transparent dark:border-white/15 text-white text-xs font-mono font-semibold flex items-center justify-center shrink-0">
               {workspaceInitials || 'NX'}
             </span>
             {!isCollapsed && (
               <>
                 <span className="flex-1 text-left min-w-0">
-                  <span className="block text-xs font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
                     {activeWorkspace.name}
                   </span>
-                  <span className="block text-[11px] text-[var(--text-muted)] dark:text-[#707D94] truncate">
+                  <span className="block text-xs text-[var(--text-muted)] dark:text-[#707D94] truncate">
                     Enterprise Workspace
                   </span>
                 </span>
@@ -170,7 +170,7 @@ export function Sidebar({
 
           {wsOpen && (
             <div className="absolute left-3 right-3 top-full mt-1 z-30 bg-[var(--bg-surface)] dark:bg-[#0E1320] border border-[var(--border-subtle)] dark:border-white/15 rounded-xl shadow-xl p-1.5 space-y-0.5 min-w-[210px]">
-              <div className="px-2 py-1 text-[11px] font-medium text-[var(--text-muted)]">Switch Workspace</div>
+              <div className="px-2 py-1 text-xs font-medium text-[var(--text-muted)]">Switch Workspace</div>
               {workspaces.map((ws) => {
                 const selected = ws.id === activeWorkspace.id;
                 return (
@@ -202,7 +202,7 @@ export function Sidebar({
           {NAV_SECTIONS.map((section) => (
             <div key={section.title} className="space-y-1">
               {!isCollapsed && (
-                <div className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] dark:text-[#707D94]">
+                <div className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] dark:text-[#707D94]">
                   {section.title}
                 </div>
               )}
@@ -282,15 +282,15 @@ export function Sidebar({
               isCollapsed && 'justify-center px-2'
             )}
           >
-            <span className="w-6 h-6 rounded-full bg-[var(--accent-primary)] dark:bg-[#E87524] text-white text-[11px] font-mono font-semibold flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[var(--accent-primary)] dark:bg-[#E87524] text-white text-xs font-mono font-semibold flex items-center justify-center shrink-0">
               {session?.user.avatar || 'EV'}
             </span>
             {!isCollapsed && (
               <span className="text-left min-w-0 flex-1">
-                <span className="block text-xs font-medium text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
+                <span className="block text-[13px] font-medium text-[var(--text-primary)] dark:text-[#F1F5F9] truncate">
                   {session?.user.name}
                 </span>
-                <span className="block text-[11px] text-[var(--text-muted)] dark:text-[#707D94] truncate">
+                <span className="block text-xs text-[var(--text-muted)] dark:text-[#707D94] truncate">
                   {session?.user.role}
                 </span>
               </span>

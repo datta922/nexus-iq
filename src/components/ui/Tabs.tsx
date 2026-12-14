@@ -42,7 +42,7 @@ export function Tabs({ tabs, activeTab, onChange, variant = 'underline', classNa
             >
               {tab.label}
               {tab.count !== undefined && (
-                <span className="ml-1.5 text-[11px] font-mono text-[var(--text-muted)] tabular-nums">{tab.count}</span>
+                <span className="ml-1.5 text-[12px] font-mono text-[var(--text-muted)] tabular-nums">{tab.count}</span>
               )}
             </button>
           );
