@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -15,13 +15,21 @@ import { MetricCard } from '@/src/components/ui/MetricCard';
 import { Card } from '@/src/components/ui/Card';
 import { StatusBadge, getToneForValue } from '@/src/components/ui/StatusBadge';
 import { ProviderIcon } from '@/src/components/ui/ProviderIcon';
-import { Progress } from '@/src/components/ui/EmptyState';
-import { NexusAreaChart, NexusBarChart, NexusLineChart } from '@/src/components/charts/Charts';
+import { Progress, Skeleton } from '@/src/components/ui/EmptyState';
+import {
+  EngineeringInvestmentBar,
+  InvestmentCategory,
+  NexusAreaChart,
+  NexusBarChart,
+  NexusLineChart,
+  SdlcBottleneckBar,
+  SdlcStage,
+} from '@/src/components/charts/Charts';
 import { useWorkspace } from '@/src/context/WorkspaceContext';
 import { useNotifications } from '@/src/context/NotificationContext';
 import { engineeringService } from '@/src/services/engineeringService';
 import { CHART_COLORS, DATE_RANGE_OPTIONS, DateRangeValue } from '@/src/lib/constants';
-import { downloadCsv, formatDateTime, formatRelativeTime } from '@/src/lib/utils';
+import { cn, downloadCsv, formatDateTime, formatRelativeTime } from '@/src/lib/utils';
 
 export function DashboardPage() {
   const { projects, integrations, risks } = useWorkspace();
@@ -32,6 +40,20 @@ export function DashboardPage() {
   const [projectId, setProjectId] = useState<string>('all');
   const [lastRefreshed, setLastRefreshed] = useState<string>(new Date().toISOString());
   const [refreshing, setRefreshing] = useState(false);
+  const [switchingScope, setSwitchingScope] = useState(false);
+  const [selectedStage, setSelectedStage] = useState<SdlcStage['id'] | null>(null);
+  const [selectedInvestment, setSelectedInvestment] = useState<string | null>(null);
+  const didMountRef = useRef(false);
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    setSwitchingScope(true);
+    const t = window.setTimeout(() => setSwitchingScope(false), 240);
+    return () => window.clearTimeout(t);
+  }, [dateRange, projectId]);
 
   const deliverySeries = useMemo(
     () => engineeringService.getDeliverySeries(dateRange, projectId),
@@ -73,14 +95,145 @@ export function DashboardPage() {
 
   const filteredRisks = projectId === 'all' ? risks : risks.filter((r) => r.projectId === projectId);
   const openRisks = filteredRisks.filter((r) => r.status !== 'Resolved');
-  const criticalRiskCount = openRisks.filter((r) => r.severity === 'Critical').length;
-  const highRiskCount = openRisks.filter((r) => r.severity === 'High').length;
-  const mediumRiskCount = openRisks.filter((r) => r.severity === 'Medium').length;
+
+  const stageFilteredRisks = useMemo(() => {
+    if (!selectedStage) return openRisks;
+    const keywordMap: Record<SdlcStage['id'], string[]> = {
+      coding: ['coverage', 'debt', 'refactor', 'test'],
+      pickup: ['review', 'reviewer', 'wait', 'pr'],
+      review: ['review', 'pr', 'bottleneck', 'blocked'],
+      deploy: ['ci', 'pipeline', 'build', 'deploy', 'kafka', 'settlement'],
+    };
+    const keywords = keywordMap[selectedStage];
+    const matched = openRisks.filter((r) =>
+      keywords.some((kw) => `${r.title} ${r.description} ${r.category}`.toLowerCase().includes(kw))
+    );
+    return matched.length > 0 ? matched : openRisks;
+  }, [openRisks, selectedStage]);
+
+  const stageFilteredInsights = useMemo(() => {
+    if (!selectedStage) return insights;
+    const routeMap: Record<SdlcStage['id'], string[]> = {
+      coding: ['/quality', '/delivery'],
+      pickup: ['/pull-requests'],
+      review: ['/pull-requests', '/risks'],
+      deploy: ['/cicd', '/delivery', '/risks'],
+    };
+    const routes = routeMap[selectedStage];
+    const matched = insights.filter((i) => routes.includes(i.targetRoute));
+    return matched.length > 0 ? matched : insights;
+  }, [insights, selectedStage]);
+
+  const criticalRiskCount = stageFilteredRisks.filter((r) => r.severity === 'Critical').length;
+  const highRiskCount = stageFilteredRisks.filter((r) => r.severity === 'High').length;
+  const mediumRiskCount = stageFilteredRisks.filter((r) => r.severity === 'Medium').length;
 
   const healthScore = Math.max(
     62,
     Math.round(92 - criticalRiskCount * 4 - failedBuilds * 1.5 - (Number(avgReviewHours) > 10 ? 3 : 0))
   );
+
+  // Jellyfish-style investment allocation derived deterministically from active scope
+  const investmentCategories: InvestmentCategory[] = useMemo(() => {
+    const scopeOffset = projectId === 'all' ? 0 : (projectId.length % 5) - 2;
+    const feat = Math.max(46, Math.min(62, 54 + scopeOffset * 2));
+    const debt = Math.max(14, Math.min(25, 19 - scopeOffset));
+    const ai = 16;
+    const bugs = 100 - feat - debt - ai;
+    return [
+      {
+        id: 'feature',
+        label: 'Feature Work',
+        percentage: feat,
+        targetPercentage: 55,
+        fte: (feat / 100) * 40,
+        storyPoints: Math.round(activeSprint.plannedPoints * (feat / 100)),
+        color: CHART_COLORS.info,
+        summary: 'Roadmap initiatives across Checkout v3, SSO Federation, and Payments API.',
+      },
+      {
+        id: 'debt',
+        label: 'Tech Debt',
+        percentage: debt,
+        targetPercentage: 18,
+        fte: (debt / 100) * 40,
+        storyPoints: Math.round(activeSprint.plannedPoints * (debt / 100)),
+        color: CHART_COLORS.orange,
+        summary: 'Settlement connection pool hardening and CI container isolation.',
+      },
+      {
+        id: 'ai',
+        label: 'AI Tooling',
+        percentage: ai,
+        targetPercentage: 15,
+        fte: (ai / 100) * 40,
+        storyPoints: Math.round(activeSprint.plannedPoints * (ai / 100)),
+        color: '#8B5CF6',
+        summary: 'Automated PR review assistants, test generation, and risk correlation.',
+      },
+      {
+        id: 'bugs',
+        label: 'Bugs',
+        percentage: bugs,
+        targetPercentage: 12,
+        fte: (bugs / 100) * 40,
+        storyPoints: Math.round(activeSprint.plannedPoints * (bugs / 100)),
+        color: CHART_COLORS.success,
+        summary: 'Defect remediation across webhook mappers and currency formatting.',
+      },
+    ];
+  }, [projectId, activeSprint.plannedPoints]);
+
+  // Interactive SDLC Bottleneck Stages synced with current filter scope
+  const sdlcStages: SdlcStage[] = useMemo(() => {
+    const cycleHrs = latestDelivery?.cycleTimeHours ?? 16.8;
+    const reviewHrs = Number(avgReviewHours) || 8.4;
+    const codingHrs = Number(Math.max(4.5, cycleHrs * 0.48).toFixed(1));
+    const pickupHrs = Number(Math.max(1.8, reviewHrs * 0.42).toFixed(1));
+    const deployHrs = Number(Math.max(1.1, (avgBuildSec / 60) * 0.7 + failedBuilds * 0.6).toFixed(1));
+    return [
+      {
+        id: 'coding',
+        label: 'Coding',
+        hours: codingHrs,
+        slaHours: 12,
+        status: codingHrs > 12 ? 'Elevated' : 'Healthy',
+        color: CHART_COLORS.info,
+        detail: `Median time from first commit to PR ready for review across ${openPrs.length + mergedPrs.length} tracked PRs.`,
+        ownerHint: 'Commerce & Core Platform',
+      },
+      {
+        id: 'pickup',
+        label: 'Review Pickup',
+        hours: pickupHrs,
+        slaHours: 4,
+        status: pickupHrs > 4 ? 'Elevated' : 'Healthy',
+        color: '#8B5CF6',
+        detail: `${pendingReviews.length} PRs currently awaiting initial peer review assignment.`,
+        ownerHint: 'Secondary reviewer rotation',
+      },
+      {
+        id: 'review',
+        label: 'Review',
+        hours: reviewHrs,
+        slaHours: 8,
+        status: reviewHrs > 8 ? 'Bottleneck' : 'Healthy',
+        color: CHART_COLORS.orange,
+        detail: `Review cycles account for the primary latency spike (+18.3% vs prior period) in Core Payments API.`,
+        ownerHint: `${pendingReviews.length} pending reviews`,
+      },
+      {
+        id: 'deploy',
+        label: 'Deploy',
+        hours: deployHrs,
+        slaHours: 3,
+        status: failedBuilds >= 2 ? 'Bottleneck' : 'Healthy',
+        color: failedBuilds >= 2 ? CHART_COLORS.danger : CHART_COLORS.success,
+        detail: `${failedBuilds} failed Jenkins runs impacted promotion latency across ${builds.length} builds.`,
+        ownerHint: `${buildPassRate}% pipeline pass`,
+      },
+    ];
+  }, [latestDelivery, avgReviewHours, avgBuildSec, failedBuilds, openPrs.length, mergedPrs.length, pendingReviews.length, builds.length, buildPassRate]);
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -92,7 +245,7 @@ export function DashboardPage() {
         description: 'Demo snapshot updated across connected tool datasets.',
         variant: 'success',
       });
-    }, 350);
+    }, 320);
   };
 
   const handleExport = () => {
@@ -107,7 +260,7 @@ export function DashboardPage() {
         ['Change Failure Rate (%)', latestDelivery?.changeFailureRate ?? 0, dateRange],
         ['Engineering Health Score', `${healthScore}/100`, projectId],
         ['Build Success Rate (%)', buildPassRate, projectId],
-        ['Open Risks', openRisks.length, projectId],
+        ['Open Risks', stageFilteredRisks.length, projectId],
       ]
     );
     pushToast({
@@ -126,15 +279,31 @@ export function DashboardPage() {
     <div className="space-y-7">
       <PageHeader
         title="Engineering Overview"
-        description="Monitor engineering performance, delivery health and operational risks."
+        description="Monitor engineering performance, investment allocation, SDLC bottlenecks, and delivery risk."
         actions={
           <>
-            <Select
-              aria-label="Date range filter"
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value as DateRangeValue)}
-              options={DATE_RANGE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-            />
+            {/* Quick-Filter Date Range Pills */}
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#0E1320] border border-[#E3E7EF] dark:border-white/10">
+              {DATE_RANGE_OPTIONS.map((opt) => {
+                const active = dateRange === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDateRange(opt.value)}
+                    className={cn(
+                      'px-2.5 py-1 text-xs font-mono font-medium rounded-md transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer',
+                      active
+                        ? 'bg-[#FFF3E9] dark:bg-[#151C2F] text-[#C25811] dark:text-[#F48638] border border-[#FAD7BC]/70 dark:border-white/15'
+                        : 'text-[#5E687B] dark:text-[#A1ADC2] hover:text-[#1D222B] dark:hover:text-white'
+                    )}
+                  >
+                    {opt.value}
+                  </button>
+                );
+              })}
+            </div>
+
             <Select
               aria-label="Project filter"
               value={projectId}
@@ -156,95 +325,153 @@ export function DashboardPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#697386] dark:text-[#9299A5] -mt-4">
-        <span>
-          Showing simulated demo metrics · Last refreshed {formatDateTime(lastRefreshed)}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E687B] dark:text-[#8B97AE] -mt-4">
+        <span className="font-mono tabular-nums">
+          Live telemetry snapshot · Refreshed {formatDateTime(lastRefreshed)}
         </span>
-        <span className="tabular-nums">
+        <span className="font-mono tabular-nums">
           Scope: {projectId === 'all' ? `${projects.length} projects` : projects.find((p) => p.id === projectId)?.name} · {DATE_RANGE_OPTIONS.find((d) => d.value === dateRange)?.label}
         </span>
       </div>
 
-      {/* 6 KPI Cards */}
-      <section aria-label="Key Engineering KPIs" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <MetricCard
-          label="Active Projects"
-          value={activeProjectsCount}
-          unit="projects"
-          deltaText="+1"
-          previousPeriodText="vs last quarter"
-          trendDirection="up"
-          trendIsGood={true}
-          sparkline={[4, 4, 5, 5, 5, activeProjectsCount]}
-          tooltip="Number of non-completed engineering projects in scope."
-          onClick={() => navigate('/projects')}
-        />
-        <MetricCard
-          label="Deployment Frequency"
-          value={latestDelivery?.deployments ?? 34}
-          unit="/ wk"
-          deltaText="+9.7%"
-          previousPeriodText="vs prior period"
-          trendDirection="up"
-          trendIsGood={true}
-          sparkline={deliverySeries.map((d) => d.deployments)}
-          tooltip="Weekly production deployments across monitored Jenkins pipelines."
-          onClick={() => navigate('/delivery')}
-        />
-        <MetricCard
-          label="Average Lead Time"
-          value={latestDelivery?.leadTimeHours ?? 21.4}
-          unit="hrs"
-          deltaText="-15.7%"
-          previousPeriodText="faster than prior"
-          trendDirection="down"
-          trendIsGood={true}
-          sparkline={deliverySeries.map((d) => d.leadTimeHours)}
-          tooltip="Median elapsed time from commit to production deployment."
-          onClick={() => navigate('/delivery')}
-        />
-        <MetricCard
-          label="PR Cycle Time"
-          value={latestDelivery?.cycleTimeHours ?? 16.8}
-          unit="hrs"
-          deltaText="+18.3%"
-          previousPeriodText="slower review wait"
-          trendDirection="up"
-          trendIsGood={false}
-          sparkline={deliverySeries.map((d) => d.cycleTimeHours)}
-          tooltip="Average elapsed time from pull request creation to merge."
-          onClick={() => navigate('/pull-requests')}
-        />
-        <MetricCard
-          label="Change Failure Rate"
-          value={`${latestDelivery?.changeFailureRate ?? 4.2}%`}
-          deltaText="-1.2 pts"
-          previousPeriodText="vs prior period"
-          trendDirection="down"
-          trendIsGood={true}
-          sparkline={deliverySeries.map((d) => d.changeFailureRate)}
-          tooltip="Percentage of deployments requiring rollback or hotfix."
-          onClick={() => navigate('/delivery')}
-        />
-        <MetricCard
-          label="Engineering Health"
-          value={healthScore}
-          unit="/ 100"
-          deltaText="-2 pts"
-          previousPeriodText="illustrative index"
-          trendDirection="down"
-          trendIsGood={false}
-          sparkline={[86, 85, 84, 84, 83, healthScore]}
-          tooltip="Illustrative composite index combining delivery flow, quality gates, CI stability, and open risks."
-          onClick={() => navigate('/risks')}
-        />
+      {/* 6 KPI Cards with CountUp & Inline SVG Sparklines (with shimmer skeleton when switching scope) */}
+      {switchingScope ? (
+        <section aria-label="Loading KPIs" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <Card key={idx} padding="sm" className="p-4 sm:p-5 space-y-4">
+              <Skeleton className="h-4 w-24" />
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-7 w-16" />
+                <Skeleton className="h-8 w-16" />
+              </div>
+              <Skeleton className="h-3 w-28" />
+            </Card>
+          ))}
+        </section>
+      ) : (
+        <section aria-label="Key Engineering KPIs" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          <MetricCard
+            label="Active Projects"
+            value={activeProjectsCount}
+            unit="projects"
+            deltaText="+1"
+            previousPeriodText="vs last quarter"
+            trendDirection="up"
+            trendIsGood={true}
+            sparkline={[4, 4, 5, 5, 5, activeProjectsCount]}
+            tooltip="Number of non-completed engineering projects in scope."
+            onClick={() => navigate('/projects')}
+          />
+          <MetricCard
+            label="Deployment Frequency"
+            value={latestDelivery?.deployments ?? 34}
+            unit="/ wk"
+            deltaText="+9.7%"
+            previousPeriodText="vs prior period"
+            trendDirection="up"
+            trendIsGood={true}
+            sparkline={deliverySeries.map((d) => d.deployments)}
+            tooltip="Weekly production deployments across monitored Jenkins pipelines."
+            onClick={() => navigate('/delivery')}
+          />
+          <MetricCard
+            label="Average Lead Time"
+            value={latestDelivery?.leadTimeHours ?? 21.4}
+            unit="hrs"
+            deltaText="-15.7%"
+            previousPeriodText="faster than prior"
+            trendDirection="down"
+            trendIsGood={true}
+            sparkline={deliverySeries.map((d) => d.leadTimeHours)}
+            tooltip="Median elapsed time from commit to production deployment."
+            onClick={() => navigate('/delivery')}
+          />
+          <MetricCard
+            label="PR Cycle Time"
+            value={latestDelivery?.cycleTimeHours ?? 16.8}
+            unit="hrs"
+            deltaText="+18.3%"
+            previousPeriodText="slower review wait"
+            trendDirection="up"
+            trendIsGood={false}
+            sparkline={deliverySeries.map((d) => d.cycleTimeHours)}
+            tooltip="Average elapsed time from pull request creation to merge."
+            onClick={() => navigate('/pull-requests')}
+          />
+          <MetricCard
+            label="Change Failure Rate"
+            value={`${latestDelivery?.changeFailureRate ?? 4.2}%`}
+            deltaText="-1.2 pts"
+            previousPeriodText="vs prior period"
+            trendDirection="down"
+            trendIsGood={true}
+            sparkline={deliverySeries.map((d) => d.changeFailureRate)}
+            tooltip="Percentage of deployments requiring rollback or hotfix."
+            onClick={() => navigate('/delivery')}
+          />
+          <MetricCard
+            label="Engineering Health"
+            value={healthScore}
+            unit="/ 100"
+            deltaText="-2 pts"
+            previousPeriodText="composite index"
+            trendDirection="down"
+            trendIsGood={false}
+            sparkline={[86, 85, 84, 84, 83, healthScore]}
+            tooltip="Composite index combining delivery flow, quality gates, CI stability, and open risks."
+            onClick={() => navigate('/risks')}
+          />
+        </section>
+      )}
+
+      {/* Jellyfish-Inspired Engineering Investment & SDLC Bottleneck Intelligence */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <Card spotlight className="xl:col-span-6 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+            <div className="space-y-0.5">
+              <h2 className="text-[15px] font-semibold">Engineering Investment &amp; Allocation</h2>
+              <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
+                Interactive FTE &amp; sprint allocation across strategic engineering categories
+              </p>
+            </div>
+            <Link to="/delivery" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+              Allocation Breakdown →
+            </Link>
+          </div>
+
+          <EngineeringInvestmentBar
+            categories={investmentCategories}
+            selectedId={selectedInvestment}
+            onSelect={setSelectedInvestment}
+          />
+        </Card>
+
+        <Card spotlight className="xl:col-span-6 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
+            <div className="space-y-0.5">
+              <h2 className="text-[15px] font-semibold">SDLC Bottleneck &amp; PR Flow Bar</h2>
+              <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
+                Select any phase to inspect SLA variance and filter active risks below
+              </p>
+            </div>
+            <Link to="/pull-requests" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
+              PR Queue →
+            </Link>
+          </div>
+
+          <SdlcBottleneckBar
+            stages={sdlcStages}
+            selectedStageId={selectedStage}
+            onSelectStage={setSelectedStage}
+          />
+        </Card>
       </section>
 
       {/* Connected Engineering Stack */}
       <section className="space-y-3">
         <SectionHeader
           title="Connected Engineering Stack"
-          description="Unified status across source control, sprint tracking, code quality, and CI/CD (Demo integrations)."
+          description="Unified status across source control, sprint tracking, code quality, and CI/CD."
           action={
             <Link to="/integrations" className="text-xs font-medium text-[#E87524] hover:underline inline-flex items-center gap-1">
               <span>Manage integrations</span>
@@ -291,12 +518,12 @@ export function DashboardPage() {
                 onClick={() => navigate(`/integrations?provider=${item.provider}`)}
                 className="flex flex-col justify-between gap-4"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="relative z-10 flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ProviderIcon provider={item.provider} />
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-[#252A34] dark:text-[#F1F4F9]">{item.name}</h3>
-                      <p className="text-[11px] text-[#9299A5] truncate">
+                      <h3 className="text-sm font-semibold text-[#1D222B] dark:text-[#F1F5F9]">{item.name}</h3>
+                      <p className="text-[11px] font-mono text-[#8A93A4] dark:text-[#707D94] truncate tabular-nums">
                         Sync {item.lastSyncAt ? formatRelativeTime(item.lastSyncAt) : 'Not synced'}
                       </p>
                     </div>
@@ -304,16 +531,16 @@ export function DashboardPage() {
                   <StatusBadge label={item.status} tone={getToneForValue(item.status)} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-[#E5E8ED] dark:border-[#262E3D] text-xs">
+                <div className="relative z-10 grid grid-cols-2 gap-x-4 gap-y-2 pt-2.5 border-t border-[#EAEDF2] dark:border-white/10 text-xs">
                   {summaryRows.map((row) => (
                     <div key={row.k}>
-                      <span className="block text-[11px] text-[#9299A5]">{row.k}</span>
-                      <span className="font-semibold text-[#252A34] dark:text-[#F1F4F9] tabular-nums">{row.v}</span>
+                      <span className="block text-[11px] text-[#8A93A4] dark:text-[#707D94]">{row.k}</span>
+                      <span className="font-mono font-semibold text-[#1D222B] dark:text-[#F1F5F9] tabular-nums">{row.v}</span>
                     </div>
                   ))}
                 </div>
 
-                <div className="text-xs font-medium text-[#E87524] inline-flex items-center gap-1">
+                <div className="relative z-10 text-xs font-medium text-[#E87524] inline-flex items-center gap-1">
                   <span>View details</span>
                   <ArrowRight className="w-3 h-3" />
                 </div>
@@ -326,10 +553,10 @@ export function DashboardPage() {
       {/* Delivery Analytics + Sprint Health */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card className="xl:col-span-7 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
             <div className="space-y-0.5">
-              <h2 className="text-[15px] font-semibold">Delivery Trends & Lead Time</h2>
-              <p className="text-xs text-[#697386] dark:text-[#9299A5]">
+              <h2 className="text-[15px] font-semibold">Delivery Trends &amp; Lead Time</h2>
+              <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">
                 Weekly deployment cadence vs average lead time (hours)
               </p>
             </div>
@@ -337,24 +564,28 @@ export function DashboardPage() {
               Explore Delivery →
             </Link>
           </div>
-          <NexusLineChart
-            data={deliverySeries}
-            xKey="week"
-            height={270}
-            series={[
-              { dataKey: 'deployments', name: 'Deployments', color: CHART_COLORS.orange },
-              { dataKey: 'leadTimeHours', name: 'Lead Time (hrs)', color: CHART_COLORS.info },
-              { dataKey: 'cycleTimeHours', name: 'PR Cycle (hrs)', color: CHART_COLORS.slate, dashed: true },
-            ]}
-          />
+          {switchingScope ? (
+            <Skeleton className="h-[270px] w-full rounded-lg" />
+          ) : (
+            <NexusLineChart
+              data={deliverySeries}
+              xKey="week"
+              height={270}
+              series={[
+                { dataKey: 'deployments', name: 'Deployments', color: CHART_COLORS.orange },
+                { dataKey: 'leadTimeHours', name: 'Lead Time (hrs)', color: CHART_COLORS.info },
+                { dataKey: 'cycleTimeHours', name: 'PR Cycle (hrs)', color: CHART_COLORS.slate, dashed: true },
+              ]}
+            />
+          )}
         </Card>
 
         <Card className="xl:col-span-5 flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Sprint Health · {activeSprint.name.split('—')[0].trim()}</h2>
-              <p className="text-xs text-[#697386] dark:text-[#9299A5]">
-                {activeSprint.completedPoints} of {activeSprint.plannedPoints} story points completed ({sprintPct}%)
+              <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
+                {activeSprint.completedPoints} of {activeSprint.plannedPoints} pts ({sprintPct}%)
               </p>
             </div>
             <Link to="/sprints" className="text-xs font-medium text-[#E87524] hover:underline shrink-0 whitespace-nowrap">
@@ -365,21 +596,21 @@ export function DashboardPage() {
           <Progress value={sprintPct} tone={sprintBlockedTasks > 0 ? 'warning' : 'success'} />
 
           <div className="grid grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Completed</span>
-              <span className="text-sm font-bold tabular-nums">{sprintCompletedTasks} tasks</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Completed</span>
+              <span className="font-mono text-sm font-bold tabular-nums">{sprintCompletedTasks} tasks</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Remaining</span>
-              <span className="text-sm font-bold tabular-nums">{sprintRemainingTasks} tasks</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Remaining</span>
+              <span className="font-mono text-sm font-bold tabular-nums">{sprintRemainingTasks} tasks</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Blocked</span>
-              <span className="text-sm font-bold text-[#D9534F] tabular-nums">{sprintBlockedTasks} tasks</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Blocked</span>
+              <span className="font-mono text-sm font-bold text-[#D9534F] tabular-nums">{sprintBlockedTasks} tasks</span>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="pt-2 border-t border-[#EAEDF2] dark:border-white/10">
             <NexusAreaChart
               data={activeSprint.burndown}
               xKey="day"
@@ -397,24 +628,28 @@ export function DashboardPage() {
       {/* Throughput + PR Intelligence */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <Card className="xl:col-span-5 flex flex-col gap-4">
-          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A] space-y-0.5">
+          <div className="pb-3.5 border-b border-[#EAEDF2] dark:border-white/10 space-y-0.5">
             <h2 className="text-[15px] font-semibold">Weekly Throughput</h2>
-            <p className="text-xs text-[#697386] dark:text-[#9299A5]">Completed engineering work items per week</p>
+            <p className="text-xs text-[#5E687B] dark:text-[#8B97AE]">Completed engineering work items per week</p>
           </div>
-          <NexusBarChart
-            data={deliverySeries}
-            xKey="week"
-            height={255}
-            series={[{ dataKey: 'throughput', name: 'Completed Items', color: CHART_COLORS.charcoal }]}
-          />
+          {switchingScope ? (
+            <Skeleton className="h-[255px] w-full rounded-lg" />
+          ) : (
+            <NexusBarChart
+              data={deliverySeries}
+              xKey="week"
+              height={255}
+              series={[{ dataKey: 'throughput', name: 'Completed Items', color: CHART_COLORS.charcoal }]}
+            />
+          )}
         </Card>
 
         <Card className="xl:col-span-7 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
             <div className="space-y-0.5">
               <h2 className="text-[15px] font-semibold">Pull Request Intelligence</h2>
-              <p className="text-xs text-[#697386] dark:text-[#9299A5]">
-                {openPrs.length} open · {mergedPrs.length} merged · {pendingReviews.length} pending review · {avgReviewHours}h avg review
+              <p className="text-xs font-mono text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
+                {openPrs.length} open · {mergedPrs.length} merged · {pendingReviews.length} pending · {avgReviewHours}h avg review
               </p>
             </div>
             <Link to="/pull-requests" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
@@ -422,10 +657,10 @@ export function DashboardPage() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto border border-[#E5E8ED] dark:border-[#262E3D] rounded-lg">
+          <div className="overflow-x-auto border border-[#E3E7EF] dark:border-white/10 rounded-lg">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F9FAFB] dark:bg-[#1C222D] border-b border-[#E5E8ED] dark:border-[#262E3D] text-[#697386]">
+                <tr className="bg-[#F9FAFC] dark:bg-[#151C2F] border-b border-[#E3E7EF] dark:border-white/10 text-[#5E687B] dark:text-[#A1ADC2]">
                   <th className="px-3 py-2.5 font-semibold">PR</th>
                   <th className="px-3 py-2.5 font-semibold">Repository</th>
                   <th className="px-3 py-2.5 font-semibold">Reviewer</th>
@@ -433,20 +668,20 @@ export function DashboardPage() {
                   <th className="px-3 py-2.5 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E8ED] dark:divide-[#262E3D]">
+              <tbody className="divide-y divide-[#E3E7EF] dark:divide-white/10">
                 {pullRequests.slice(0, 5).map((pr) => (
                   <tr
                     key={pr.id}
                     onClick={() => navigate(`/pull-requests?pr=${pr.id}`)}
-                    className="hover:bg-[#F9FAFB] dark:hover:bg-[#1C222D] cursor-pointer"
+                    className="hover:bg-[#F9FAFC] dark:hover:bg-[#151C2F]/60 cursor-pointer transition-colors"
                   >
                     <td className="px-3 py-2.5 font-medium max-w-[230px] truncate">
-                      <span className="font-mono text-[#9299A5] mr-1.5">{pr.id}</span>
+                      <span className="font-mono text-[#8A93A4] mr-1.5">{pr.id}</span>
                       {pr.title}
                     </td>
-                    <td className="px-3 py-2.5 text-[#697386] dark:text-[#9299A5]">{pr.repository.split('/')[1]}</td>
+                    <td className="px-3 py-2.5 font-mono text-[#5E687B] dark:text-[#8B97AE]">{pr.repository.split('/')[1]}</td>
                     <td className="px-3 py-2.5">{pr.reviewer}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{pr.ageHours}h</td>
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">{pr.ageHours}h</td>
                     <td className="px-3 py-2.5">
                       <StatusBadge label={pr.status} tone={getToneForValue(pr.status)} />
                     </td>
@@ -461,7 +696,7 @@ export function DashboardPage() {
       {/* Code Quality & CI/CD Health + Risk Overview */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
             <h2 className="text-[15px] font-semibold flex items-center gap-2.5">
               <span className="w-9 h-8 rounded-lg bg-gradient-to-b from-[#E9FBF3] to-[#D9F5E9] dark:from-[#153C2E] dark:to-[#0E2B21] border border-[#9AE1C4] dark:border-[#266E54] text-[#098257] dark:text-[#34D399] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4 stroke-[2.15]" />
@@ -473,30 +708,30 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#697386] dark:text-[#9299A5]">
+            <div className="flex items-center justify-between text-[11px] text-[#5E687B] dark:text-[#8B97AE]">
               <span>Coverage Index</span>
               <span className="font-mono font-semibold tabular-nums">{avgCoverage}%</span>
             </div>
             <Progress value={Number(avgCoverage)} tone={Number(avgCoverage) >= 80 ? 'success' : 'warning'} />
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Quality Gates</span>
-              <span className="text-base font-bold tabular-nums">
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Quality Gates</span>
+              <span className="font-mono text-base font-bold tabular-nums">
                 {qualityMetrics.filter((q) => q.qualityGate === 'Passed').length}/{qualityMetrics.length} Passed
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Avg Coverage</span>
-              <span className="text-base font-bold tabular-nums">{avgCoverage}%</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Avg Coverage</span>
+              <span className="font-mono text-base font-bold tabular-nums">{avgCoverage}%</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Technical Debt</span>
-              <span className="text-base font-bold tabular-nums">{totalDebt}h</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Technical Debt</span>
+              <span className="font-mono text-base font-bold tabular-nums">{totalDebt}h</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Bugs / Vulns</span>
-              <span className="text-base font-bold tabular-nums">
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Bugs / Vulns</span>
+              <span className="font-mono text-base font-bold tabular-nums">
                 {totalBugs} / {totalVulns}
               </span>
             </div>
@@ -504,7 +739,7 @@ export function DashboardPage() {
         </Card>
 
         <Card className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
             <h2 className="text-[15px] font-semibold flex items-center gap-2.5">
               <span className="w-9 h-8 rounded-lg bg-gradient-to-b from-[#FFF4EB] to-[#FFE7D4] dark:from-[#402515] dark:to-[#2E1A0E] border border-[#F8C398] dark:border-[#7A4421] text-[#D4550C] dark:text-[#FB923C] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                 <Workflow className="w-4 h-4 stroke-[2.15]" />
@@ -516,41 +751,43 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#697386] dark:text-[#9299A5]">
+            <div className="flex items-center justify-between text-[11px] text-[#5E687B] dark:text-[#8B97AE]">
               <span>Pipeline Pass Rate</span>
               <span className="font-mono font-semibold tabular-nums">{buildPassRate}%</span>
             </div>
             <Progress value={Number(buildPassRate)} tone={Number(buildPassRate) >= 85 ? 'success' : 'warning'} />
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Build Success Rate</span>
-              <span className="text-base font-bold tabular-nums">{buildPassRate}%</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Build Success Rate</span>
+              <span className="font-mono text-base font-bold tabular-nums">{buildPassRate}%</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Failed Builds</span>
-              <span className="text-base font-bold text-[#D9534F] tabular-nums">{failedBuilds}</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Failed Builds</span>
+              <span className="font-mono text-base font-bold text-[#D9534F] tabular-nums">{failedBuilds}</span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Avg Duration</span>
-              <span className="text-base font-bold tabular-nums">
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Avg Duration</span>
+              <span className="font-mono text-base font-bold tabular-nums">
                 {Math.floor(avgBuildSec / 60)}m {avgBuildSec % 60}s
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#9299A5] block">Total Runs</span>
-              <span className="text-base font-bold tabular-nums">{builds.length}</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#8A93A4] dark:text-[#707D94] block">Total Runs</span>
+              <span className="font-mono text-base font-bold tabular-nums">{builds.length}</span>
             </div>
           </div>
         </Card>
 
         <Card className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-[#242C3A]">
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#EAEDF2] dark:border-white/10">
             <h2 className="text-[15px] font-semibold flex items-center gap-2.5">
               <span className="w-9 h-8 rounded-lg bg-gradient-to-b from-[#FFF0F0] to-[#FDE2E2] dark:from-[#3D1A1C] dark:to-[#2B1214] border border-[#F6B4B4] dark:border-[#752D30] text-[#C83733] dark:text-[#F87171] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-4 h-4 stroke-[2.15]" />
               </span>
-              <span>Risk Overview</span>
+              <span>
+                Risk Overview {selectedStage ? `· ${selectedStage}` : ''}
+              </span>
             </h2>
             <Link to="/risks" className="text-xs font-medium text-[#E87524] hover:underline whitespace-nowrap shrink-0">
               View all risks →
@@ -559,24 +796,29 @@ export function DashboardPage() {
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-lg bg-[#FEF2F2] dark:bg-[#311A1B] border border-[#F8CCCC] dark:border-[#4E2627] space-y-1">
               <span className="text-[#B93A37] dark:text-[#F87171] block">Critical</span>
-              <span className="text-lg font-bold text-[#B93A37] dark:text-[#F87171] tabular-nums">
+              <span className="font-mono text-lg font-bold text-[#B93A37] dark:text-[#F87171] tabular-nums">
                 {criticalRiskCount}
               </span>
             </div>
             <div className="p-3 rounded-lg bg-[#FEF8EC] dark:bg-[#2F2514] border border-[#F6DFB0] dark:border-[#4D3B1A] space-y-1">
               <span className="text-[#A16D0F] dark:text-[#FBBF24] block">High</span>
-              <span className="text-lg font-bold text-[#A16D0F] dark:text-[#FBBF24] tabular-nums">
+              <span className="font-mono text-lg font-bold text-[#A16D0F] dark:text-[#FBBF24] tabular-nums">
                 {highRiskCount}
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-1">
-              <span className="text-[#697386] dark:text-[#9299A5] block">Medium</span>
-              <span className="text-lg font-bold tabular-nums">{mediumRiskCount}</span>
+            <div className="p-3 rounded-lg bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 space-y-1">
+              <span className="text-[#5E687B] dark:text-[#8B97AE] block">Medium</span>
+              <span className="font-mono text-lg font-bold tabular-nums">{mediumRiskCount}</span>
             </div>
           </div>
-          <div className="pt-2 border-t border-[#EAEDF2] dark:border-[#242C3A] text-xs text-[#697386] dark:text-[#9299A5] leading-relaxed">
-            Top affected: <span className="font-medium text-[#252A34] dark:text-[#F1F4F9]">Telemetry Ingestion Pipeline</span> ·{' '}
-            <span className="font-medium text-[#252A34] dark:text-[#F1F4F9]">Core Payments API</span>
+          <div className="pt-2 border-t border-[#EAEDF2] dark:border-white/10 text-xs text-[#5E687B] dark:text-[#8B97AE] leading-relaxed">
+            {stageFilteredRisks[0] ? (
+              <>
+                Top priority: <span className="font-medium text-[#1D222B] dark:text-[#F1F5F9]">{stageFilteredRisks[0].title}</span>
+              </>
+            ) : (
+              'No open risks matching selected SDLC phase.'
+            )}
           </div>
         </Card>
       </section>
@@ -584,8 +826,8 @@ export function DashboardPage() {
       {/* Nexus Insights */}
       <section className="space-y-3">
         <SectionHeader
-          title="Nexus Insights"
-          description="Illustrative demo insights generated from correlated engineering signals."
+          title={selectedStage ? `Nexus Insights · Filtered by ${selectedStage}` : 'Nexus Insights'}
+          description="Correlated engineering signals and recommended operational actions."
           action={
             <Link to="/copilot" className="text-xs font-medium text-[#E87524] hover:underline">
               Ask Engineering Copilot →
@@ -594,29 +836,29 @@ export function DashboardPage() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {insights.map((insight) => (
-            <Card key={insight.id} className="flex flex-col justify-between gap-3">
-              <div className="space-y-2">
+          {stageFilteredInsights.map((insight) => (
+            <Card key={insight.id} spotlight className="flex flex-col justify-between gap-3">
+              <div className="relative z-10 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge label={insight.severity} tone={getToneForValue(insight.severity)} />
-                  <span className="text-xs text-[#9299A5]">{insight.affectedProjectName}</span>
+                  <span className="text-xs font-mono text-[#8A93A4]">{insight.affectedProjectName}</span>
                 </div>
-                <h3 className="text-[14px] font-semibold text-[#252A34] dark:text-[#F1F4F9]">
+                <h3 className="text-[14px] font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
                   {insight.title}
                 </h3>
-                <p className="text-xs text-[#697386] dark:text-[#A6B0C2] leading-relaxed">
+                <p className="text-xs text-[#5E687B] dark:text-[#A1ADC2] leading-relaxed">
                   {insight.explanation}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[#E5E8ED] dark:border-[#262E3D] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono text-[11px] text-[#697386] dark:text-[#9299A5]">
+              <div className="relative z-10 pt-3 border-t border-[#EAEDF2] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono text-[11px] text-[#5E687B] dark:text-[#8B97AE] tabular-nums">
                   {insight.supportingMetric}
                 </span>
                 <button
                   type="button"
                   onClick={() => navigate(insight.targetRoute)}
-                  className="font-medium text-[#E87524] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="font-medium text-[#E87524] hover:underline inline-flex items-center gap-1 active:scale-[0.98] cursor-pointer"
                 >
                   <span>Investigate</span>
                   <ArrowRight className="w-3 h-3" />

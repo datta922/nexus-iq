@@ -13,7 +13,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { preferences } = useAuth();
 
   return (
-    <div className="min-h-screen flex bg-[#F5F6F8] dark:bg-[#0E1117] text-[#252A34] dark:text-[#F1F4F9]">
+    <div className="min-h-screen flex bg-[#F6F8FC] dark:bg-[#070A12] text-[#1D222B] dark:text-[#F1F5F9]">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}

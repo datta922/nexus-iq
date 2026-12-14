@@ -18,13 +18,13 @@ export function Button({
 }: ButtonProps) {
   const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
     primary:
-      'bg-[#E87524] hover:bg-[#D26418] text-white border border-transparent shadow-xs',
+      'bg-[#E87524] hover:bg-[#D26418] text-white border border-transparent shadow-[0_1px_2px_rgba(232,117,36,0.28),inset_0_1px_0_rgba(255,255,255,0.18)]',
     secondary:
-      'bg-[#20242D] hover:bg-[#2D3340] dark:bg-[#2A3140] dark:hover:bg-[#353E50] text-white border border-transparent',
+      'bg-[#20242D] hover:bg-[#2D3340] dark:bg-[#151C2F] dark:hover:bg-[#1D2740] text-white border border-transparent dark:border-white/10',
     outline:
-      'bg-white dark:bg-[#161B24] hover:bg-[#F9FAFB] dark:hover:bg-[#1C222D] text-[#252A34] dark:text-[#F1F4F9] border border-[#E5E8ED] dark:border-[#262E3D]',
+      'bg-white dark:bg-[#0E1320] hover:bg-[#F5F7FA] dark:hover:bg-[#151C2F] text-[#252A34] dark:text-[#F1F5F9] border border-[#E3E7EF] dark:border-white/10',
     ghost:
-      'bg-transparent hover:bg-[#F5F6F8] dark:hover:bg-[#1C222D] text-[#697386] dark:text-[#A6B0C2] hover:text-[#252A34] dark:hover:text-[#F1F4F9] border border-transparent',
+      'bg-transparent hover:bg-[#F1F4F9] dark:hover:bg-[#151C2F] text-[#5E687B] dark:text-[#A1ADC2] hover:text-[#1D222B] dark:hover:text-[#F1F5F9] border border-transparent',
     danger:
       'bg-[#D9534F] hover:bg-[#C3423E] text-white border border-transparent',
   };
@@ -39,7 +39,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E87524]/40 disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
+        'inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E87524]/40 disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
         variants[variant],
         sizes[size],
         className

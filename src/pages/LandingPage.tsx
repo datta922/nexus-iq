@@ -1,17 +1,19 @@
-import { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Activity,
-  AlertTriangle,
-  ArrowDown,
+  ArrowDownRight,
   ArrowRight,
+  ArrowUpRight,
   Bot,
   CheckCircle2,
-  GitBranch,
+  ChevronDown,
+  GitMerge,
   GitPullRequest,
-  Kanban,
+  Layers,
   Menu,
-  ShieldCheck,
+  Play,
+  RotateCcw,
+  Sparkles,
   Workflow,
   X,
 } from 'lucide-react';
@@ -22,128 +24,281 @@ import { ThemeToggle } from '@/src/components/ui/ThemeToggle';
 import { useAuth } from '@/src/context/AuthContext';
 import { cn } from '@/src/lib/utils';
 
-const CAPABILITIES = [
+type SandboxTabId = 'ai-impact' | 'pr-flow' | 'investments' | 'risk-radar';
+type PrStage = 'In Review' | 'CI Passed' | 'Merged';
+
+const SANDBOX_TABS: Array<{ id: SandboxTabId; label: string }> = [
+  { id: 'ai-impact', label: 'Measure AI Impact' },
+  { id: 'pr-flow', label: 'Improve PR Flow' },
+  { id: 'investments', label: 'Balance Investments' },
+  { id: 'risk-radar', label: 'Delivery Risk Radar' },
+];
+
+const PR_STAGES: PrStage[] = ['In Review', 'CI Passed', 'Merged'];
+
+const SANDBOX_TELEMETRY_EVENTS = [
+  { id: 'ev-1', tool: 'GitHub', detail: 'PR #421 · core-payments-api promoted to CI Passed', time: '2m ago' },
+  { id: 'ev-2', tool: 'Jira', detail: 'Sprint 48 · Checkout v3 reached 84% point velocity', time: '6m ago' },
+  { id: 'ev-3', tool: 'SonarQube', detail: 'identity-federation passed 91.4% coverage gate', time: '11m ago' },
+  { id: 'ev-4', tool: 'Jenkins', detail: 'core-payments-api-prod #1094 deployed cleanly', time: '18m ago' },
+];
+
+const EXPANDABLE_INSIGHTS = [
   {
-    num: '01',
-    title: 'Engineering Performance',
-    description:
-      'Benchmark delivery cadence, deployment throughput, and team execution health across every active initiative.',
-    icon: Activity,
-    badgeClass:
-      'bg-[#FFF1E5] dark:bg-[#351F12] border-[#FAC9A3] dark:border-[#6F3E1E] text-[#D95B10] dark:text-[#FB923C]',
-  },
-  {
-    num: '02',
-    title: 'Delivery Intelligence',
-    description:
-      'Track DORA lead time, PR cycle bottlenecks, and sprint-to-production flow with correlated GitHub and Jira context.',
+    id: 'ins-flow',
+    number: '01',
+    title: 'Pull request pickup bottlenecks',
+    summary: 'Detect stalled reviews before sprint commitments slip.',
+    metric: '16.8h cycle · 3 PRs > 36h wait',
+    route: '/pull-requests',
     icon: GitPullRequest,
-    badgeClass:
+    accentClass:
       'bg-[#E6F0FF] dark:bg-[#162C4E] border-[#B4D2FF] dark:border-[#2E5894] text-[#0052CC] dark:text-[#60A5FA]',
+    mechanism:
+      'NexusIQ correlates GitHub review assignments with reviewer workload and Slack turnaround so leads spot overloaded codeowners immediately.',
+    evidence: [
+      '68% of Core Payments API reviews routed to 2 senior engineers',
+      'Reducing PR size under 250 LOC cut review pickup wait by 38%',
+    ],
   },
   {
-    num: '03',
-    title: 'Code Quality',
-    description:
-      'Surface SonarQube quality gates, test coverage drift, and technical debt hotspots before they impact velocity.',
-    icon: ShieldCheck,
-    badgeClass:
-      'bg-[#E4F8F0] dark:bg-[#113126] border-[#A3E4C9] dark:border-[#22624B] text-[#0B875B] dark:text-[#34D399]',
-  },
-  {
-    num: '04',
-    title: 'CI/CD Visibility',
-    description:
-      'Monitor Jenkins pipeline pass rates, build duration regressions, and stage-level failure patterns in real time.',
-    icon: Workflow,
-    badgeClass:
-      'bg-[#FEF7E0] dark:bg-[#33270F] border-[#F6DB8D] dark:border-[#664D19] text-[#B7790A] dark:text-[#FBBF24]',
-  },
-  {
-    num: '05',
-    title: 'Engineering Risk',
-    description:
-      'Correlate blocked sprint stories, aged pull requests, and unstable builds into prioritized operational risk alerts.',
-    icon: AlertTriangle,
-    badgeClass:
-      'bg-[#FEECEC] dark:bg-[#361719] border-[#F8BEBE] dark:border-[#6E2A2D] text-[#C83733] dark:text-[#F87171]',
-  },
-  {
-    num: '06',
-    title: 'AI Engineering Copilot',
-    description:
-      'Query engineering health, pinpoint delivery delays, and inspect evidence-backed recommendations in natural language.',
+    id: 'ins-ai',
+    number: '02',
+    title: 'AI-assisted delivery impact',
+    summary: 'Measure how AI coding adoption shifts cycle time and quality.',
+    metric: '42% AI share · -24% cycle time',
+    route: '/delivery',
     icon: Bot,
-    badgeClass:
+    accentClass:
       'bg-[#F0EBFF] dark:bg-[#251D42] border-[#CFC2FA] dark:border-[#493782] text-[#6D38E8] dark:text-[#A78BFA]',
+    mechanism:
+      'Compare cohorts with high AI tooling utilization against SonarQube defect density, rework ratio, and change failure rate—never vanity lines-of-code.',
+    evidence: [
+      'AI-assisted PRs merged 1.4 days faster across Checkout Experience v3',
+      'Zero regression in SonarQube reliability gates (88.2% avg coverage)',
+    ],
+  },
+  {
+    id: 'ins-invest',
+    number: '03',
+    title: 'Roadmap vs. maintenance drift',
+    summary: 'Track engineering FTE allocation across features, debt, and bugs.',
+    metric: '54% Feature · 19% Tech Debt',
+    route: '/sprints',
+    icon: Layers,
+    accentClass:
+      'bg-[#FFF1E5] dark:bg-[#351F12] border-[#FAC9A3] dark:border-[#6F3E1E] text-[#D95B10] dark:text-[#FB923C]',
+    mechanism:
+      'Every merged PR and Jira epic rolls into strategic investment categories so VPs of Engineering can verify quarterly roadmap alignment in seconds.',
+    evidence: [
+      'Telemetry Ingestion debt sprint lifted pipeline stability +14 pts',
+      'Unplanned bug triage fell from 16% to 11% across Core Platform',
+    ],
+  },
+  {
+    id: 'ins-cicd',
+    number: '04',
+    title: 'Pipeline flakiness & release risk',
+    summary: 'Pinpoint failing CI stages and isolate risky deploys early.',
+    metric: '88.4% pass · 2 active alerts',
+    route: '/cicd',
+    icon: Workflow,
+    accentClass:
+      'bg-[#E4F8F0] dark:bg-[#113126] border-[#A3E4C9] dark:border-[#22624B] text-[#0B875B] dark:text-[#34D399]',
+    mechanism:
+      'Stage-level Jenkins diagnostics map failing integration suites directly back to open pull requests and blocked Jira stories.',
+    evidence: [
+      'Isolated Kafka testcontainer timeout across telemetry-ingestion-ci',
+      'Release Gate Automation cut post-deploy rollback MTTR to 1.4 hours',
+    ],
   },
 ];
 
-const WORKFLOW_STEPS = [
-  {
-    title: 'Engineering Data Sources',
-    detail: 'GitHub repositories, Jira sprints, SonarQube scans, and Jenkins builds.',
-  },
-  {
-    title: 'NexusIQ Intelligence Layer',
-    detail: 'Correlates commits, pull requests, issues, quality gates, and pipeline events.',
-  },
-  {
-    title: 'Normalized Engineering Data',
-    detail: 'Unified project, team, and delivery timeline models across tools.',
-  },
-  {
-    title: 'Analytics and Risk Detection',
-    detail: 'DORA metrics, PR aging detection, sprint burndowns, and bottleneck alerts.',
-  },
-  {
-    title: 'Reports and Engineering Copilot',
-    detail: 'Executive summaries, CSV exports, and contextual engineering Q&A.',
-  },
-];
+function RevealBlock({
+  children,
+  className,
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delayMs}ms` }}
+      className={cn(
+        'transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4',
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function MarqueeIntegrationBadge({ name }: { name: 'GitHub' | 'Jira' | 'Linear' | 'Jenkins' | 'SonarQube' | 'Slack' }) {
+  if (name === 'GitHub' || name === 'Jira' || name === 'SonarQube' || name === 'Jenkins') {
+    const providerKey = name.toLowerCase() as 'github' | 'jira' | 'sonarqube' | 'jenkins';
+    return (
+      <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0E1320] shrink-0">
+        <ProviderIcon provider={providerKey} className="w-8 h-8 rounded-lg" />
+        <span className="font-display text-sm font-semibold text-[#1D222B] dark:text-[#F1F5F9] whitespace-nowrap">
+          {name}
+        </span>
+      </div>
+    );
+  }
+
+  if (name === 'Linear') {
+    return (
+      <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0E1320] shrink-0">
+        <span className="w-8 h-8 rounded-lg bg-[#EEF2FF] dark:bg-[#1E2347] border border-[#C7D2FE] dark:border-[#3E4A89] text-[#4F46E5] dark:text-[#818CF8] flex items-center justify-center shrink-0">
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3.17 13.38a9.97 9.97 0 0 0 7.45 7.45l-7.45-7.45Zm-1.08-3.04a10.03 10.03 0 0 0 .25 2.02l9.3 9.3c.66.15 1.34.24 2.02.25L2.09 10.34Zm1.55-3.44 13.46 13.46c.5-.26.98-.57 1.43-.91L4.55 5.47c-.34.45-.65.93-.91 1.43ZM7.01 3.74l13.25 13.25A9.97 9.97 0 0 0 7.01 3.74Z" />
+          </svg>
+        </span>
+        <span className="font-display text-sm font-semibold text-[#1D222B] dark:text-[#F1F5F9] whitespace-nowrap">
+          Linear
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0E1320] shrink-0">
+      <span className="w-8 h-8 rounded-lg bg-[#FDF2F8] dark:bg-[#3A172B] border border-[#FBCFE8] dark:border-[#6D284F] text-[#DB2777] dark:text-[#F472B6] flex items-center justify-center shrink-0">
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5Z" />
+          <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5Z" />
+          <path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5Z" />
+          <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14Z" />
+          <path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5Z" />
+          <path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5Z" />
+          <path d="M10 9.5C10 10.33 9.33 11 8.5 11h-5C2.67 11 2 10.33 2 9.5S2.67 8 3.5 8h5c.83 0 1.5.67 1.5 1.5Z" />
+          <path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5Z" />
+        </svg>
+      </span>
+      <span className="font-display text-sm font-semibold text-[#1D222B] dark:text-[#F1F5F9] whitespace-nowrap">
+        Slack
+      </span>
+    </div>
+  );
+}
 
 export function LandingPage() {
   const { isAuthenticated, loginDemo } = useAuth();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activePreview, setActivePreview] = useState<'analytics' | 'risk' | 'copilot'>('analytics');
 
-  const handleExplore = () => {
-    if (isAuthenticated) {
-      navigate('/dashboard');
-    } else {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sandboxTab, setSandboxTab] = useState<SandboxTabId>('pr-flow');
+  const [prStageIdx, setPrStageIdx] = useState<number>(1);
+  const [autoCycle, setAutoCycle] = useState<boolean>(true);
+  const [activeInvestment, setActiveInvestment] = useState<'features' | 'debt' | 'ai' | 'bugs'>('features');
+  const [riskSeverityFilter, setRiskSeverityFilter] = useState<'All' | 'Critical' | 'High'>('All');
+  const [acknowledgedRisks, setAcknowledgedRisks] = useState<string[]>([]);
+  const [telemetryIdx, setTelemetryIdx] = useState<number>(0);
+  const [expandedInsightId, setExpandedInsightId] = useState<string>('ins-flow');
+
+  useEffect(() => {
+    if (!autoCycle) return;
+    const id = window.setInterval(() => {
+      setPrStageIdx((prev) => (prev + 1) % PR_STAGES.length);
+      setTelemetryIdx((prev) => (prev + 1) % SANDBOX_TELEMETRY_EVENTS.length);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [autoCycle]);
+
+  const handleLaunchApp = (targetRoute = '/dashboard') => {
+    if (!isAuthenticated) {
       loginDemo();
-      navigate('/dashboard');
     }
+    navigate(targetRoute);
   };
 
+  const currentPrStage = PR_STAGES[prStageIdx];
+  const liveEvent = SANDBOX_TELEMETRY_EVENTS[telemetryIdx];
+
+  const investmentData = [
+    { id: 'features', label: 'Feature Work', pct: 54, fte: '21.6 FTE', delta: '+4% vs Q3', color: '#3985D6', desc: 'Checkout v3 edge flows & instant settlement webhooks' },
+    { id: 'debt', label: 'Tech Debt', pct: 19, fte: '7.6 FTE', delta: '+2% vs target', color: '#E87524', desc: 'Kafka testcontainer isolation & settlement pool tuning' },
+    { id: 'ai', label: 'AI Tooling', pct: 16, fte: '6.4 FTE', delta: '+6% adoption', color: '#8B5CF6', desc: 'Automated PR test generation & triage copilots' },
+    { id: 'bugs', label: 'Bugs', pct: 11, fte: '4.4 FTE', delta: '-5% QoQ', color: '#159B68', desc: 'Nullable webhook schema guards & auth retries' },
+  ] as const;
+
+  const selectedInv = investmentData.find((i) => i.id === activeInvestment) || investmentData[0];
+
+  const demoRisks = [
+    {
+      id: 'RSK-104',
+      title: 'Repeated CI timeouts blocking Telemetry Ingestion',
+      evidence: '3 consecutive integration failures · ci-agent-07',
+      severity: 'Critical' as const,
+      route: '/cicd',
+    },
+    {
+      id: 'RSK-109',
+      title: 'Reviewer concentration delaying Core Payments PRs',
+      evidence: '68% of reviews assigned to 2 maintainers · +18.3% cycle wait',
+      severity: 'High' as const,
+      route: '/pull-requests',
+    },
+    {
+      id: 'RSK-112',
+      title: 'SonarQube coverage drift in release-gate-svc',
+      evidence: '79.8% coverage (0.2% below 80% policy threshold)',
+      severity: 'High' as const,
+      route: '/quality',
+    },
+  ].filter((r) => riskSeverityFilter === 'All' || r.severity === riskSeverityFilter);
+
   return (
-    <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#0E1117] text-[#252A34] dark:text-[#F1F4F9]">
-      {/* Top Navigation Bar (Strict 3-zone contract) */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#161B24]/95 backdrop-blur-xs border-b border-[#E5E8ED] dark:border-[#262E3D]">
+    <div className="min-h-screen bg-[#F6F8FC] dark:bg-[#070A12] text-[#1D222B] dark:text-[#F1F5F9]">
+      {/* Sticky Glassmorphic SaaS Header (Strict 3-zone contract) */}
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#070A12]/80 backdrop-blur-md border-b border-[#E3E7EF] dark:border-white/10">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
           <Link to="/" className="whitespace-nowrap shrink-0">
             <NexusLogo />
           </Link>
 
           <nav
-            aria-label="Landing navigation"
-            className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#697386] dark:text-[#A6B0C2]"
+            aria-label="Primary site navigation"
+            className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#5E687B] dark:text-[#A1ADC2]"
           >
-            <a href="#product" className="hover:text-[#252A34] dark:hover:text-white whitespace-nowrap shrink-0">
+            <a href="#product" className="hover:text-[#1D222B] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">
               Product
             </a>
-            <a href="#platform" className="hover:text-[#252A34] dark:hover:text-white whitespace-nowrap shrink-0">
-              Platform
+            <a href="#solutions" className="hover:text-[#1D222B] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">
+              Solutions
             </a>
-            <a href="#integrations" className="hover:text-[#252A34] dark:hover:text-white whitespace-nowrap shrink-0">
+            <a href="#integrations" className="hover:text-[#1D222B] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">
               Integrations
             </a>
-            <a href="#resources" className="hover:text-[#252A34] dark:hover:text-white whitespace-nowrap shrink-0">
-              Resources
-            </a>
-            <a href="#about" className="hover:text-[#252A34] dark:hover:text-white whitespace-nowrap shrink-0">
-              About
+            <a href="#live-demo" className="hover:text-[#1D222B] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">
+              Live Demo
             </a>
           </nav>
 
@@ -151,12 +306,13 @@ export function LandingPage() {
             <ThemeToggle />
             <Link
               to={isAuthenticated ? '/dashboard' : '/login'}
-              className="text-[13px] font-medium text-[#252A34] dark:text-[#E2E8F0] hover:text-[#E87524] px-3 py-2 whitespace-nowrap shrink-0"
+              className="text-[13px] font-medium text-[#1D222B] dark:text-[#E2E8F0] hover:text-[#E87524] px-2.5 py-2 transition-colors whitespace-nowrap shrink-0"
             >
-              {isAuthenticated ? 'Open Workspace' : 'Sign in'}
+              {isAuthenticated ? 'Workspace' : 'Sign in'}
             </Link>
-            <Button size="sm" onClick={handleExplore}>
-              Get started
+            <Button size="sm" onClick={() => handleLaunchApp('/dashboard')}>
+              <span>Launch App</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
 
@@ -166,7 +322,7 @@ export function LandingPage() {
               type="button"
               aria-label="Toggle menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="p-2 rounded-lg text-[#4B5565] dark:text-[#CBD5E1] hover:bg-[#F5F6F8] dark:hover:bg-[#1C222D]"
+              className="p-2 rounded-lg text-[#5E687B] dark:text-[#CBD5E1] hover:bg-[#F1F4F9] dark:hover:bg-[#151C2F] active:scale-[0.98] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -174,152 +330,510 @@ export function LandingPage() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] px-4 py-4 space-y-3">
+          <div className="md:hidden border-t border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0E1320] px-4 py-4 space-y-3">
             <div className="flex flex-col gap-2 text-sm font-medium">
               <a href="#product" onClick={() => setMobileMenuOpen(false)} className="py-1.5">Product</a>
-              <a href="#platform" onClick={() => setMobileMenuOpen(false)} className="py-1.5">Platform</a>
+              <a href="#solutions" onClick={() => setMobileMenuOpen(false)} className="py-1.5">Solutions</a>
               <a href="#integrations" onClick={() => setMobileMenuOpen(false)} className="py-1.5">Integrations</a>
-              <a href="#resources" onClick={() => setMobileMenuOpen(false)} className="py-1.5">Resources</a>
-              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="py-1.5">About</a>
+              <a href="#live-demo" onClick={() => setMobileMenuOpen(false)} className="py-1.5">Live Demo</a>
             </div>
-            <div className="flex items-center gap-2 pt-2 border-t border-[#E5E8ED] dark:border-[#262E3D]">
+            <div className="flex items-center gap-2 pt-2 border-t border-[#E3E7EF] dark:border-white/10">
               <Link to="/login" className="flex-1">
                 <Button variant="outline" className="w-full" size="sm">Sign in</Button>
               </Link>
-              <Button className="flex-1" size="sm" onClick={handleExplore}>Get started</Button>
+              <Button className="flex-1" size="sm" onClick={() => handleLaunchApp('/dashboard')}>
+                Launch App
+              </Button>
             </div>
           </div>
         )}
       </header>
 
-      {/* Hero Section */}
-      <section className="border-b border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#0E1117]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524]">
-              AI-Assisted Software Engineering Intelligence
-            </p>
-            <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.1] font-extrabold tracking-tight text-[#20242D] dark:text-white text-balance">
-              Engineering Intelligence, Connected.
-            </h1>
-            <p className="text-lg font-medium text-[#252A34] dark:text-[#E2E8F0] leading-snug">
-              Understand how your engineering organization builds, delivers and improves software.
-            </p>
-            <p className="text-[15px] text-[#697386] dark:text-[#A6B0C2] leading-relaxed max-w-xl">
-              Connect your engineering ecosystem, uncover delivery bottlenecks, monitor code quality
-              and transform engineering data into actionable intelligence.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button size="lg" onClick={handleExplore}>
-                <span>Explore NexusIQ</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-              <a href="#platform">
-                <Button size="lg" variant="outline">
-                  View Platform
+      {/* Hero + Stateful Product Sandbox Preview */}
+      <section className="relative overflow-hidden border-b border-[#E3E7EF] dark:border-white/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-40 h-[460px] bg-[radial-gradient(ellipse_at_top,rgba(232,117,36,0.12),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),rgba(232,117,36,0.06)_40%,transparent_70%)]"
+        />
+
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24 space-y-12">
+          {/* Asymmetric Executive Headline & Value Story */}
+          <div className="grid lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-7 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524] dark:text-[#F48638]">
+                Software Engineering Intelligence Platform
+              </p>
+              <h1 className="font-display text-[36px] sm:text-[48px] lg:text-[54px] leading-[1.06] font-extrabold tracking-tight text-[#1D222B] dark:text-white text-balance">
+                Turn engineering activity into predictable delivery.
+              </h1>
+              <p className="text-[16px] sm:text-[17px] text-[#5E687B] dark:text-[#A1ADC2] leading-relaxed max-w-2xl">
+                Connect GitHub, Jira, Linear, Jenkins, and SonarQube to measure AI impact, unblock pull request flow, and align roadmap investments without developer surveillance.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Button size="lg" onClick={() => handleLaunchApp('/dashboard')}>
+                  <span>Launch Interactive Workspace</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Button>
-              </a>
+                <a href="#live-demo">
+                  <Button size="lg" variant="outline">
+                    Explore Product Sandbox
+                  </Button>
+                </a>
+              </div>
             </div>
-            <p className="text-xs text-[#9299A5]">
-              Interactive frontend demonstration · Unifies GitHub, Jira, SonarQube, and Jenkins telemetry
-            </p>
+
+            <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+              <div className="p-4 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-white/85 dark:bg-[#0E1320]/90 backdrop-blur-sm space-y-1">
+                <span className="text-xs text-[#5E687B] dark:text-[#A1ADC2]">Median PR Cycle Time</span>
+                <div className="font-mono text-2xl font-bold text-[#1D222B] dark:text-white tabular-nums flex items-baseline gap-2">
+                  <span>1.8d</span>
+                  <span className="text-xs font-semibold text-[#159B68] dark:text-[#22C58B] inline-flex items-center">
+                    <ArrowDownRight className="w-3.5 h-3.5" />24%
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#8A93A4] dark:text-[#707D94]">Across 6 active services</span>
+              </div>
+              <div className="p-4 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-white/85 dark:bg-[#0E1320]/90 backdrop-blur-sm space-y-1">
+                <span className="text-xs text-[#5E687B] dark:text-[#A1ADC2]">AI-Assisted Code Share</span>
+                <div className="font-mono text-2xl font-bold text-[#1D222B] dark:text-white tabular-nums flex items-baseline gap-2">
+                  <span>42%</span>
+                  <span className="text-xs font-semibold text-[#3985D6] dark:text-[#56A3F5] inline-flex items-center">
+                    <ArrowUpRight className="w-3.5 h-3.5" />+11 pts
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#8A93A4] dark:text-[#707D94]">With 88.2% test coverage</span>
+              </div>
+            </div>
           </div>
 
-          {/* Realistic Application Composition Visual */}
-          <div className="lg:col-span-6">
-            <div className="rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] shadow-lg overflow-hidden">
-              {/* Mock App Top Bar */}
-              <div className="px-5 py-3.5 border-b border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#1C222D] flex items-center justify-between">
-                <div className="flex items-center gap-2.5 text-xs font-semibold text-[#252A34] dark:text-[#F1F4F9]">
+          {/* Interactive Stateful Product Sandbox Preview */}
+          <div id="live-demo" className="relative">
+            {/* Floating Glassmorphic Metric Callouts */}
+            <div className="hidden xl:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#E3E7EF] dark:border-white/15 bg-white/90 dark:bg-[#0E1320]/90 backdrop-blur-md shadow-lg absolute -top-5 right-6 z-20">
+              <Sparkles className="w-4 h-4 text-[#E87524]" />
+              <div className="text-xs">
+                <span className="text-[#5E687B] dark:text-[#A1ADC2]">AI Code Share: </span>
+                <span className="font-mono font-bold text-[#1D222B] dark:text-white tabular-nums">42%</span>
+              </div>
+              <span className="text-[#CBD5E1] dark:text-white/20">|</span>
+              <div className="text-xs">
+                <span className="text-[#5E687B] dark:text-[#A1ADC2]">Cycle Time: </span>
+                <span className="font-mono font-bold text-[#159B68] dark:text-[#22C58B] tabular-nums">1.8d ↓24%</span>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0E1320] shadow-[0_20px_50px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.65)] overflow-hidden">
+              {/* Sandbox Window Header + Workflow Tabs */}
+              <div className="px-4 sm:px-6 py-3.5 border-b border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#0B0F1A] flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
                   <NexusLogo size="sm" collapsed />
-                  <span>NexusIQ · Engineering Overview</span>
+                  <div>
+                    <div className="text-xs font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                      Interactive Product Sandbox
+                    </div>
+                    <div className="text-[11px] font-mono text-[#8A93A4] dark:text-[#707D94]">
+                      Acme Core Engineering · Live Simulation
+                    </div>
+                  </div>
                 </div>
-                <span className="text-[11px] font-mono text-[#697386] dark:text-[#9299A5]">
-                  Last 30 days
-                </span>
+
+                {/* Clickable Workflow Switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Product sandbox workflows"
+                  className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#EEF2F7] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10"
+                >
+                  {SANDBOX_TABS.map((tab) => {
+                    const active = sandboxTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        role="tab"
+                        aria-selected={active}
+                        type="button"
+                        onClick={() => setSandboxTab(tab.id)}
+                        className={cn(
+                          'px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer',
+                          active
+                            ? 'bg-white dark:bg-[#0E1320] text-[#1D222B] dark:text-white shadow-xs border border-[#E3E7EF] dark:border-white/15'
+                            : 'text-[#5E687B] dark:text-[#A1ADC2] hover:text-[#1D222B] dark:hover:text-white'
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="p-5 space-y-5">
-                {/* KPI Strip */}
-                <div className="grid grid-cols-3 gap-3.5">
-                  <div className="p-3.5 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#1C222D] space-y-1.5">
-                    <div className="text-[11px] font-medium text-[#697386] dark:text-[#9299A5]">Deploy Frequency</div>
-                    <div className="font-display text-lg font-bold tabular-nums text-[#252A34] dark:text-white">
-                      34 / wk
-                    </div>
-                    <div className="text-[11px] font-semibold text-[#159B68] tabular-nums">+9.7%</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#1C222D] space-y-1.5">
-                    <div className="text-[11px] font-medium text-[#697386] dark:text-[#9299A5]">Avg Lead Time</div>
-                    <div className="font-display text-lg font-bold tabular-nums text-[#252A34] dark:text-white">
-                      21.4h
-                    </div>
-                    <div className="text-[11px] font-semibold text-[#159B68] tabular-nums">-15.7%</div>
-                  </div>
-                  <div className="p-3.5 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#1C222D] space-y-1.5">
-                    <div className="text-[11px] font-medium text-[#697386] dark:text-[#9299A5]">PR Cycle Time</div>
-                    <div className="font-display text-lg font-bold tabular-nums text-[#252A34] dark:text-white">
-                      16.8h
-                    </div>
-                    <div className="text-[11px] font-semibold text-[#D9534F] tabular-nums">+18.3%</div>
-                  </div>
-                </div>
-
-                {/* Delivery Trend Bars */}
-                <div className="p-4 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB]/60 dark:bg-[#1C222D]/60">
-                  <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5E8ED] dark:border-[#262E3D] text-xs">
-                    <span className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">
-                      Weekly Delivery Throughput
-                    </span>
-                    <span className="text-[11px] font-mono text-[#159B68] font-semibold tabular-nums">
-                      67 items · +18% MoM
-                    </span>
-                  </div>
-                  <div className="flex items-stretch gap-3">
-                    <div className="flex flex-col justify-between pb-5 text-[9px] font-mono text-[#9299A5] tabular-nums select-none">
-                      <span>70</span>
-                      <span>35</span>
-                      <span>0</span>
-                    </div>
-                    <div className="relative flex-1 flex items-end gap-2 h-28 pt-3">
-                      <div className="pointer-events-none absolute inset-x-0 top-3 bottom-5 flex flex-col justify-between">
-                        <span className="border-t border-dashed border-[#E5E8ED] dark:border-[#2A3344]" />
-                        <span className="border-t border-dashed border-[#E5E8ED] dark:border-[#2A3344]" />
-                        <span className="border-t border-[#E5E8ED] dark:border-[#2A3344]" />
+              {/* Dynamic Sandbox Viewport */}
+              <div className="p-5 sm:p-7 space-y-6">
+                {sandboxTab === 'pr-flow' && (
+                  <div className="grid lg:grid-cols-12 gap-6 items-start">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-base font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                            Live Pull Request Transition Pipeline
+                          </h2>
+                          <p className="text-xs text-[#5E687B] dark:text-[#A1ADC2]">
+                            Watch PR #421 advance from peer review through CI gates to production merge.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setAutoCycle(false);
+                              setPrStageIdx((i) => (i + 1) % PR_STAGES.length);
+                            }}
+                          >
+                            <Play className="w-3 h-3" />
+                            <span>Advance PR State</span>
+                          </Button>
+                          {!autoCycle && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setAutoCycle(true)}
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Auto</span>
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                      {[42, 48, 46, 52, 56, 51, 61, 64, 67].map((val, i) => (
-                        <div key={i} className="relative z-10 flex-1 h-full flex flex-col items-center justify-end gap-1.5 group">
-                          <span className="text-[9px] font-mono text-[#697386] dark:text-[#9299A5] opacity-0 group-hover:opacity-100 transition-opacity tabular-nums leading-none">
-                            {val}
+
+                      {/* Stage Stepper */}
+                      <div className="grid grid-cols-3 gap-2.5">
+                        {PR_STAGES.map((stage, idx) => {
+                          const isCurrent = idx === prStageIdx;
+                          const isDone = idx < prStageIdx;
+                          return (
+                            <button
+                              key={stage}
+                              type="button"
+                              onClick={() => {
+                                setAutoCycle(false);
+                                setPrStageIdx(idx);
+                              }}
+                              className={cn(
+                                'p-3.5 rounded-xl border text-left transition-all duration-200 active:scale-[0.98] cursor-pointer',
+                                isCurrent
+                                  ? 'bg-[#FFF3E9] dark:bg-[#151C2F] border-[#E87524] dark:border-[#F48638]'
+                                  : isDone
+                                  ? 'bg-[#EAF8F2] dark:bg-[#10261F] border-[#A3E4C9] dark:border-[#1E5642]'
+                                  : 'bg-[#F9FAFC] dark:bg-[#0B0F1A] border-[#E3E7EF] dark:border-white/10'
+                              )}
+                            >
+                              <div className="flex items-center justify-between text-[11px] font-mono mb-1">
+                                <span className="text-[#8A93A4] dark:text-[#707D94]">Stage 0{idx + 1}</span>
+                                <span
+                                  className={cn(
+                                    'font-semibold',
+                                    isCurrent
+                                      ? 'text-[#E87524]'
+                                      : isDone
+                                      ? 'text-[#159B68] dark:text-[#22C58B]'
+                                      : 'text-[#8A93A4]'
+                                  )}
+                                >
+                                  {isCurrent ? 'Active' : isDone ? 'Complete' : 'Queued'}
+                                </span>
+                              </div>
+                              <div className="font-semibold text-xs sm:text-sm text-[#1D222B] dark:text-[#F1F5F9]">
+                                {stage}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Active PR Detail Card */}
+                      <div className="p-4 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#151C2F] flex flex-wrap items-center justify-between gap-4">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2 text-xs">
+                            <GitMerge className="w-4 h-4 text-[#E87524] shrink-0" />
+                            <span className="font-mono text-[#8A93A4] dark:text-[#707D94]">PR-421</span>
+                            <span className="font-semibold text-[#1D222B] dark:text-white truncate">
+                              feat(settlement): idempotent retry lease guard
+                            </span>
+                          </div>
+                          <div className="text-[11px] font-mono text-[#5E687B] dark:text-[#A1ADC2] tabular-nums">
+                            nexusiq-org/core-payments-api · +184 / -42 LOC · Pickup 1.4h
+                          </div>
+                        </div>
+                        <span
+                          className={cn(
+                            'font-mono text-xs font-semibold px-2.5 py-1 rounded-md border whitespace-nowrap',
+                            currentPrStage === 'Merged'
+                              ? 'bg-[#E4F8F0] dark:bg-[#113126] border-[#A3E4C9] dark:border-[#22624B] text-[#098257] dark:text-[#34D399]'
+                              : currentPrStage === 'CI Passed'
+                              ? 'bg-[#E6F0FF] dark:bg-[#162C4E] border-[#ADCFFF] dark:border-[#3464A6] text-[#0052CC] dark:text-[#60A5FA]'
+                              : 'bg-[#FFF1E5] dark:bg-[#351F12] border-[#F8C398] dark:border-[#7A4421] text-[#D4550C] dark:text-[#FB923C]'
+                          )}
+                        >
+                          {currentPrStage}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5 space-y-3">
+                      <div className="p-4 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#0B0F1A] space-y-3">
+                        <div className="flex items-center justify-between text-xs pb-2.5 border-b border-[#E3E7EF] dark:border-white/10">
+                          <span className="font-semibold text-[#1D222B] dark:text-[#F1F5F9]">SDLC Cycle Breakdown</span>
+                          <span className="font-mono font-semibold text-[#159B68] dark:text-[#22C58B] tabular-nums">
+                            1.8d avg (-24%)
                           </span>
-                          <div
-                            className={cn(
-                              'w-full rounded-t-sm transition-all duration-200',
-                              i >= 7
-                                ? 'bg-gradient-to-t from-[#E87524] to-[#F59B56]'
-                                : 'bg-gradient-to-t from-[#20242D]/85 to-[#414B5E] dark:from-[#3985D6]/85 dark:to-[#63A7EE]'
-                            )}
-                            style={{ height: `${Math.round((val / 75) * 76)}%` }}
-                          />
-                          <span className="text-[9px] font-mono text-[#9299A5] tabular-nums leading-none">
-                            W{i + 1}
+                        </div>
+                        {[
+                          { label: 'Coding Time', hours: '14.2h', pct: 34, color: '#3985D6' },
+                          { label: 'Review Pickup', hours: '4.1h', pct: 16, color: '#8B5CF6' },
+                          { label: 'Active Review', hours: '18.6h', pct: 40, color: '#E87524' },
+                          { label: 'CI & Deploy', hours: '2.4h', pct: 10, color: '#159B68' },
+                        ].map((row) => (
+                          <div key={row.label} className="space-y-1 text-xs">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[#5E687B] dark:text-[#A1ADC2]">{row.label}</span>
+                              <span className="font-mono font-semibold text-[#1D222B] dark:text-[#F1F5F9] tabular-nums">
+                                {row.hours}
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-[#E5E8ED] dark:bg-[#151C2F] overflow-hidden">
+                              <div className="h-full rounded-full" style={{ width: `${row.pct * 2}%`, backgroundColor: row.color }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {sandboxTab === 'ai-impact' && (
+                  <div className="grid lg:grid-cols-12 gap-6 items-center">
+                    <div className="lg:col-span-6 space-y-4">
+                      <h2 className="text-base font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                        Correlate AI Adoption with Real Delivery Outcomes
+                      </h2>
+                      <p className="text-xs text-[#5E687B] dark:text-[#A1ADC2] leading-relaxed">
+                        Measure where AI coding assistants compress PR cycle time versus where code review overhead or defect rework increases.
+                      </p>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="p-3.5 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#151C2F] space-y-1">
+                          <span className="text-[11px] text-[#5E687B] dark:text-[#A1ADC2]">AI PR Share</span>
+                          <div className="font-mono text-xl font-bold tabular-nums">42%</div>
+                          <span className="text-[11px] font-mono text-[#159B68] dark:text-[#22C58B]">+11 pts MoM</span>
+                        </div>
+                        <div className="p-3.5 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#151C2F] space-y-1">
+                          <span className="text-[11px] text-[#5E687B] dark:text-[#A1ADC2]">Cycle Speedup</span>
+                          <div className="font-mono text-xl font-bold tabular-nums">-24%</div>
+                          <span className="text-[11px] font-mono text-[#159B68] dark:text-[#22C58B]">1.8d median</span>
+                        </div>
+                        <div className="p-3.5 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#151C2F] space-y-1">
+                          <span className="text-[11px] text-[#5E687B] dark:text-[#A1ADC2]">Rework Rate</span>
+                          <div className="font-mono text-xl font-bold tabular-nums">3.8%</div>
+                          <span className="text-[11px] font-mono text-[#3985D6] dark:text-[#56A3F5]">Within SLA</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-6 p-4 rounded-xl border border-[#E3E7EF] dark:border-white/10 bg-[#F9FAFC] dark:bg-[#0B0F1A] space-y-3">
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E3E7EF] dark:border-white/10">
+                        <span className="font-semibold text-[#1D222B] dark:text-[#F1F5F9]">Team AI Utilization vs Cycle Time</span>
+                        <span className="font-mono text-[11px] text-[#8A93A4]">Last 30d</span>
+                      </div>
+                      {[
+                        { team: 'Commerce & Checkout', share: 52, cycle: '1.4d', gate: '91% Cov' },
+                        { team: 'Identity & Security', share: 44, cycle: '1.7d', gate: '93% Cov' },
+                        { team: 'Core Platform API', share: 39, cycle: '2.1d', gate: '85% Cov' },
+                        { team: 'Data & Telemetry', share: 31, cycle: '2.6d', gate: '71% Cov' },
+                      ].map((row) => (
+                        <div key={row.team} className="grid grid-cols-12 items-center gap-2 text-xs">
+                          <span className="col-span-5 font-medium truncate">{row.team}</span>
+                          <div className="col-span-4 h-2 rounded-full bg-[#E5E8ED] dark:bg-[#151C2F] overflow-hidden">
+                            <div className="h-full rounded-full bg-[#8B5CF6]" style={{ width: `${row.share}%` }} />
+                          </div>
+                          <span className="col-span-3 font-mono text-right text-[11px] text-[#5E687B] dark:text-[#A1ADC2] tabular-nums">
+                            {row.share}% · {row.cycle}
                           </span>
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
+                )}
 
-                {/* Connected Signals Row */}
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#252A34] dark:text-[#E2E8F0]">GitHub · 6 Repos</span>
-                    <span className="text-[#E87524] font-mono font-semibold tabular-nums">5 Open PRs</span>
+                {sandboxTab === 'investments' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-base font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                          Engineering Investment &amp; Resource Allocation
+                        </h2>
+                        <p className="text-xs text-[#5E687B] dark:text-[#A1ADC2]">
+                          Click any allocation category to inspect live FTE effort and sprint focus.
+                        </p>
+                      </div>
+                      <Button size="sm" variant="outline" onClick={() => handleLaunchApp('/delivery')}>
+                        Open Allocation Analytics →
+                      </Button>
+                    </div>
+
+                    <div className="h-4 w-full rounded-full bg-[#F1F4F9] dark:bg-[#151C2F] p-0.5 flex gap-0.5 border border-[#E3E7EF] dark:border-white/10">
+                      {investmentData.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setActiveInvestment(item.id)}
+                          style={{ width: `${item.pct}%`, backgroundColor: item.color }}
+                          aria-label={`${item.label}: ${item.pct}%`}
+                          className={cn(
+                            'h-full rounded-sm transition-all duration-200 cursor-pointer',
+                            activeInvestment === item.id ? 'opacity-100 brightness-110' : 'opacity-70 hover:opacity-95'
+                          )}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {investmentData.map((item) => {
+                        const active = activeInvestment === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setActiveInvestment(item.id)}
+                            className={cn(
+                              'p-3.5 rounded-xl border text-left transition-all duration-150 active:scale-[0.98] cursor-pointer',
+                              active
+                                ? 'bg-[#F8FAFC] dark:bg-[#151C2F] border-[#E87524]'
+                                : 'bg-[#F9FAFC] dark:bg-[#0B0F1A] border-[#E3E7EF] dark:border-white/10'
+                            )}
+                          >
+                            <div className="flex items-center gap-1.5 text-xs text-[#5E687B] dark:text-[#A1ADC2]">
+                              <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: item.color }} />
+                              <span>{item.label}</span>
+                            </div>
+                            <div className="mt-1 font-mono text-xl font-bold tabular-nums">{item.pct}%</div>
+                            <div className="font-mono text-[11px] text-[#8A93A4] dark:text-[#707D94] tabular-nums">
+                              {item.fte} · {item.delta}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-[#F9FAFC] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <span>
+                        <strong className="text-[#1D222B] dark:text-white">{selectedInv.label}:</strong>{' '}
+                        <span className="text-[#5E687B] dark:text-[#A1ADC2]">{selectedInv.desc}</span>
+                      </span>
+                      <span className="font-mono font-semibold text-[#E87524] tabular-nums">
+                        {selectedInv.fte} allocated
+                      </span>
+                    </div>
                   </div>
-                  <div className="p-3 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#252A34] dark:text-[#E2E8F0]">Jenkins · 5 Pipelines</span>
-                    <span className="text-[#D99A24] font-mono font-semibold tabular-nums">3 Alerts</span>
+                )}
+
+                {sandboxTab === 'risk-radar' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                          Correlated Delivery Risk Radar
+                        </h2>
+                        <p className="text-xs text-[#5E687B] dark:text-[#A1ADC2]">
+                          Filter by severity or acknowledge active operational alerts inline.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F1F4F9] dark:bg-[#151C2F] border border-[#E3E7EF] dark:border-white/10">
+                        {(['All', 'Critical', 'High'] as const).map((sev) => (
+                          <button
+                            key={sev}
+                            type="button"
+                            onClick={() => setRiskSeverityFilter(sev)}
+                            className={cn(
+                              'px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer',
+                              riskSeverityFilter === sev
+                                ? 'bg-white dark:bg-[#0E1320] text-[#1D222B] dark:text-white shadow-xs'
+                                : 'text-[#5E687B] dark:text-[#A1ADC2]'
+                            )}
+                          >
+                            {sev}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="divide-y divide-[#E3E7EF] dark:divide-white/10 border border-[#E3E7EF] dark:border-white/10 rounded-xl overflow-hidden">
+                      {demoRisks.map((risk) => {
+                        const ack = acknowledgedRisks.includes(risk.id);
+                        return (
+                          <div
+                            key={risk.id}
+                            className="p-3.5 bg-white dark:bg-[#0B0F1A] flex flex-wrap items-center justify-between gap-3 text-xs"
+                          >
+                            <div className="space-y-0.5 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={cn(
+                                    'font-mono font-semibold',
+                                    risk.severity === 'Critical'
+                                      ? 'text-[#D9534F] dark:text-[#F26D69]'
+                                      : 'text-[#D99A24] dark:text-[#F5B335]'
+                                  )}
+                                >
+                                  {risk.severity}
+                                </span>
+                                <span className="font-mono text-[#8A93A4]">{risk.id}</span>
+                                <span className="font-semibold text-[#1D222B] dark:text-[#F1F5F9]">
+                                  {risk.title}
+                                </span>
+                              </div>
+                              <p className="font-mono text-[11px] text-[#5E687B] dark:text-[#A1ADC2]">
+                                {risk.evidence}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Button
+                                size="sm"
+                                variant={ack ? 'ghost' : 'outline'}
+                                onClick={() =>
+                                  setAcknowledgedRisks((prev) =>
+                                    prev.includes(risk.id) ? prev.filter((id) => id !== risk.id) : [...prev, risk.id]
+                                  )
+                                }
+                              >
+                                {ack ? 'Acknowledged' : 'Acknowledge'}
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => handleLaunchApp(risk.route)}>
+                                Inspect →
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
+                )}
+
+                {/* Live Simulated Telemetry Strip */}
+                <div className="pt-4 border-t border-[#E3E7EF] dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#159B68] dark:text-[#22C58B] shrink-0">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-70" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-current" />
+                      </span>
+                      Live Signal
+                    </span>
+                    <span className="font-mono text-[11px] text-[#5E687B] dark:text-[#A1ADC2] truncate">
+                      {liveEvent.tool} · {liveEvent.detail}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] text-[#8A93A4] dark:text-[#707D94] tabular-nums shrink-0">
+                    {liveEvent.time} · Correlated automatically
+                  </span>
                 </div>
               </div>
             </div>
@@ -327,299 +841,189 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Product Overview & 6 Capabilities */}
-      <section id="product" className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-10">
-        <div className="max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524]">
-            Core Capabilities
+      {/* Infinite-Scrolling SaaS Integration Marquee */}
+      <section id="integrations" className="py-10 border-b border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0B0F1A] overflow-hidden">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#5E687B] dark:text-[#A1ADC2]">
+            Unified Telemetry Across Your Engineering Stack
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#20242D] dark:text-white text-balance">
-            Integrations are not the product. The intelligence created by correlating engineering data is the product.
-          </h2>
-          <p className="text-sm text-[#697386] dark:text-[#A6B0C2] leading-relaxed">
-            NexusIQ turns disconnected commits, sprint tickets, static analysis results, and CI logs into clear operational decisions.
-          </p>
+          <span className="text-xs font-mono text-[#8A93A4] dark:text-[#707D94]">
+            Zero manual surveys · Real-time webhook sync
+          </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CAPABILITIES.map((cap) => {
-            const Icon = cap.icon;
+        <div className="relative overflow-hidden">
+          <div className="animate-nx-marquee gap-4">
+            {(['GitHub', 'Jira', 'Linear', 'Jenkins', 'SonarQube', 'Slack', 'GitHub', 'Jira', 'Linear', 'Jenkins', 'SonarQube', 'Slack'] as const).map(
+              (tool, idx) => (
+                <MarqueeIntegrationBadge key={`${tool}-${idx}`} name={tool} />
+              )
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Expandable Insights Workflow Section ("Insights that find you ->") */}
+      <section id="product" className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 space-y-10">
+        <RevealBlock className="max-w-2xl space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524] dark:text-[#F48638]">
+            Insights That Find You
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1D222B] dark:text-white text-balance">
+            Engineering diagnostics paired directly with team-level evidence.
+          </h2>
+          <p className="text-[15px] text-[#5E687B] dark:text-[#A1ADC2] leading-relaxed">
+            Expand any workflow below to inspect how NexusIQ connects source control, sprint plans, quality gates, and CI stability into concrete action.
+          </p>
+        </RevealBlock>
+
+        <div id="solutions" className="grid lg:grid-cols-2 gap-5">
+          {EXPANDABLE_INSIGHTS.map((item, idx) => {
+            const Icon = item.icon;
+            const expanded = expandedInsightId === item.id;
             return (
-              <div
-                key={cap.num}
-                className="p-6 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      'w-12 h-10 rounded-xl border flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_2px_4px_rgba(16,24,40,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_6px_rgba(0,0,0,0.25)]',
-                      cap.badgeClass
-                    )}
+              <RevealBlock key={item.id} delayMs={idx * 70}>
+                <div
+                  className={cn(
+                    'rounded-2xl border transition-all duration-200 bg-white dark:bg-[#0E1320]',
+                    expanded
+                      ? 'border-[#E87524] dark:border-[#F48638] shadow-[0_8px_24px_rgba(232,117,36,0.08)]'
+                      : 'border-[#E3E7EF] dark:border-white/10 hover:border-[#CFD5DF] dark:hover:border-white/20'
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedInsightId(expanded ? '' : item.id)}
+                    className="w-full text-left p-6 flex items-start justify-between gap-4 cursor-pointer"
                   >
-                    <Icon className="w-5 h-5 stroke-[2.15]" />
-                  </span>
-                  <span className="text-xs font-mono font-semibold text-[#9299A5]">{cap.num}</span>
+                    <div className="flex items-start gap-4 min-w-0">
+                      <span
+                        className={cn(
+                          'w-12 h-10 rounded-xl border flex items-center justify-center shrink-0',
+                          item.accentClass
+                        )}
+                      >
+                        <Icon className="w-5 h-5 stroke-[2.15]" />
+                      </span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 text-xs font-mono text-[#8A93A4] dark:text-[#707D94]">
+                          <span>{item.number}</span>
+                          <span>·</span>
+                          <span className="tabular-nums">{item.metric}</span>
+                        </div>
+                        <h3 className="font-display text-lg font-semibold text-[#1D222B] dark:text-white">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs sm:text-[13px] text-[#5E687B] dark:text-[#A1ADC2]">
+                          {item.summary}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={cn(
+                        'w-4 h-4 text-[#5E687B] dark:text-[#A1ADC2] shrink-0 mt-1 transition-transform duration-200',
+                        expanded && 'rotate-180 text-[#E87524]'
+                      )}
+                    />
+                  </button>
+
+                  {expanded && (
+                    <div className="px-6 pb-6 pt-4 border-t border-[#EAEDF2] dark:border-white/10 space-y-4">
+                      <p className="text-[13px] text-[#1D222B] dark:text-[#E2E8F0] leading-relaxed">
+                        {item.mechanism}
+                      </p>
+                      <ul className="space-y-2 text-xs text-[#5E687B] dark:text-[#A1ADC2]">
+                        {item.evidence.map((ev) => (
+                          <li key={ev} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#159B68] dark:text-[#22C58B] shrink-0 mt-0.5" />
+                            <span>{ev}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="pt-1 flex items-center justify-between">
+                        <Button size="sm" onClick={() => handleLaunchApp(item.route)}>
+                          <span>Open live view</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Button>
+                        <span className="text-[11px] font-mono text-[#8A93A4] dark:text-[#707D94]">
+                          Interactive workspace route
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-display text-[16px] font-semibold text-[#252A34] dark:text-[#F1F4F9]">
-                    {cap.title}
-                  </h3>
-                  <p className="text-[13px] text-[#697386] dark:text-[#A6B0C2] leading-relaxed">
-                    {cap.description}
-                  </p>
-                </div>
-              </div>
+              </RevealBlock>
             );
           })}
         </div>
       </section>
 
-      {/* Connected Ecosystem */}
-      <section id="integrations" className="border-y border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#12161E]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524]">
-                Connected Ecosystem
-              </p>
-              <h2 className="font-display text-2xl font-bold text-[#20242D] dark:text-white">
-                Built around your core engineering stack
-              </h2>
-            </div>
-            <p className="text-xs text-[#697386] dark:text-[#9299A5]">
-              Planned expansion: GitLab · Bitbucket · Azure DevOps · Slack
+      {/* Proof & Executive Outcomes Banner */}
+      <section className="border-y border-[#E3E7EF] dark:border-white/10 bg-white dark:bg-[#0B0F1A]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524]">
+              Built for Engineering Leaders &amp; Platform Teams
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#1D222B] dark:text-white text-balance">
+              Objective workflow telemetry without individual developer surveillance.
+            </h2>
+            <p className="text-sm text-[#5E687B] dark:text-[#A1ADC2] max-w-xl">
+              Explore live DORA velocity, PR bottlenecks, investment allocation, and AI signal insights right inside the workspace.
             </p>
           </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {(
-              [
-                { provider: 'github', name: 'GitHub', role: 'Source Control & PR Reviews', detail: 'Commits, branch hygiene, review turnaround, and PR aging.' },
-                { provider: 'jira', name: 'Jira', role: 'Sprints & Issue Delivery', detail: 'Story points, burndown trajectory, blockers, and carryover.' },
-                { provider: 'sonarqube', name: 'SonarQube', role: 'Code Quality & Gates', detail: 'Coverage, technical debt, bugs, and reliability gates.' },
-                { provider: 'jenkins', name: 'Jenkins', role: 'CI/CD Pipeline Health', detail: 'Build pass rates, stage durations, and deployment cadence.' },
-              ] as const
-            ).map((item) => (
-              <div
-                key={item.name}
-                className="p-5 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] shadow-[0_1px_2px_rgba(16,24,40,0.04)] space-y-3"
-              >
-                <div className="flex items-center gap-3 pb-3 border-b border-[#EAEDF2] dark:border-[#242C3A]">
-                  <ProviderIcon provider={item.provider} />
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#252A34] dark:text-[#F1F4F9]">{item.name}</h3>
-                    <p className="text-[11px] text-[#697386] dark:text-[#9299A5]">{item.role}</p>
-                  </div>
-                </div>
-                <p className="text-xs text-[#697386] dark:text-[#A6B0C2] leading-relaxed">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Platform Workflow & Interactive Preview */}
-      <section id="platform" className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-5 space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#E87524]">
-            Intelligence Architecture
-          </p>
-          <h2 className="font-display text-2xl font-bold text-[#20242D] dark:text-white">
-            From raw tool events to leadership clarity
-          </h2>
-          <div className="space-y-2">
-            {WORKFLOW_STEPS.map((step, idx) => (
-              <div key={step.title} className="space-y-2">
-                <div className="p-3.5 rounded-lg border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24]">
-                  <div className="text-[13px] font-semibold text-[#252A34] dark:text-[#F1F4F9]">
-                    {step.title}
-                  </div>
-                  <div className="text-xs text-[#697386] dark:text-[#9299A5] mt-0.5">{step.detail}</div>
-                </div>
-                {idx < WORKFLOW_STEPS.length - 1 && (
-                  <div className="flex justify-center text-[#697386] dark:text-[#9299A5]">
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Interactive Platform Preview Switcher */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-lg font-semibold text-[#20242D] dark:text-white">
-              Inside the Workspace
-            </h3>
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F5F6F8] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D]">
-              {(
-                [
-                  { id: 'analytics', label: 'Engineering Analytics' },
-                  { id: 'risk', label: 'Risk Intelligence' },
-                  { id: 'copilot', label: 'Copilot Preview' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActivePreview(tab.id)}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer',
-                    activePreview === tab.id
-                      ? 'bg-white dark:bg-[#161B24] text-[#252A34] dark:text-white shadow-xs'
-                      : 'text-[#697386] dark:text-[#A6B0C2]'
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-6 rounded-xl border border-[#E5E8ED] dark:border-[#262E3D] bg-white dark:bg-[#161B24] space-y-4">
-            {activePreview === 'analytics' && (
-              <>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-semibold">DORA & Delivery Flow Correlation</h4>
-                    <p className="text-xs text-[#697386] dark:text-[#9299A5]">
-                      Compare deployment cadence against PR review wait times across teams.
-                    </p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={handleExplore}>
-                    Open Dashboard
-                  </Button>
-                </div>
-                <div className="grid sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3.5 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D]">
-                    <div className="text-[#697386]">Change Failure Rate</div>
-                    <div className="mt-1 text-xl font-bold tabular-nums">4.2%</div>
-                    <div className="text-[#159B68] mt-0.5">Down from 5.4%</div>
-                  </div>
-                  <div className="p-3.5 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D]">
-                    <div className="text-[#697386]">Mean Time to Recovery</div>
-                    <div className="mt-1 text-xl font-bold tabular-nums">1.4h</div>
-                    <div className="text-[#159B68] mt-0.5">Down from 1.9h</div>
-                  </div>
-                  <div className="p-3.5 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D]">
-                    <div className="text-[#697386]">Sprint 48 Completion</div>
-                    <div className="mt-1 text-xl font-bold tabular-nums">72.1%</div>
-                    <div className="text-[#D99A24] mt-0.5">2 blocked items</div>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {activePreview === 'risk' && (
-              <>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-semibold">Prioritized Engineering Risk Feed</h4>
-                    <p className="text-xs text-[#697386] dark:text-[#9299A5]">
-                      Surface delivery, CI/CD, and code quality threats with supporting evidence.
-                    </p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={handleExplore}>
-                    Open Risk Center
-                  </Button>
-                </div>
-                <div className="space-y-2.5 text-xs">
-                  <div className="p-3 rounded-lg border border-[#E5E8ED] dark:border-[#262E3D] flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-semibold">Repeated CI failures blocking Telemetry Ingestion merges</div>
-                      <div className="text-[#697386]">Evidence: 3 consecutive failures on telemetry-ingestion-ci</div>
-                    </div>
-                    <span className="font-semibold text-[#D9534F] shrink-0">Critical</span>
-                  </div>
-                  <div className="p-3 rounded-lg border border-[#E5E8ED] dark:border-[#262E3D] flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-semibold">PR review bottleneck on Core Payments API</div>
-                      <div className="text-[#697386]">Evidence: 68% of reviews concentrated on 2 engineers</div>
-                    </div>
-                    <span className="font-semibold text-[#D99A24] shrink-0">High</span>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {activePreview === 'copilot' && (
-              <>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-semibold">Nexus Engineering Copilot (Demo)</h4>
-                    <p className="text-xs text-[#697386] dark:text-[#9299A5]">
-                      Ask questions backed by correlated project, PR, quality, and build evidence.
-                    </p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={handleExplore}>
-                    Try Copilot
-                  </Button>
-                </div>
-                <div className="p-3.5 rounded-lg bg-[#F9FAFB] dark:bg-[#1C222D] border border-[#E5E8ED] dark:border-[#262E3D] space-y-2 text-xs">
-                  <div className="font-medium text-[#E87524]">Prompt: &ldquo;What is causing our PR review delays?&rdquo;</div>
-                  <p className="text-[#252A34] dark:text-[#E2E8F0] leading-relaxed">
-                    PR cycle time rose to 16.8h due to reviewer concentration in Core Platform (14.6h avg review wait) and failing integration tests blocking PR #420 and PR #415.
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Key Benefits */}
-          <div id="resources" className="grid sm:grid-cols-2 gap-4 pt-2">
-            {[
-              'Single source of truth across repos, sprints, gates, and builds',
-              'Objective team-level workflow visibility without developer surveillance',
-              'Instant executive reporting with CSV and print-ready views',
-              'Modular frontend architecture ready for enterprise API backends',
-            ].map((benefit) => (
-              <div key={benefit} className="flex items-start gap-2.5 text-[13px] text-[#252A34] dark:text-[#E2E8F0]">
-                <CheckCircle2 className="w-4 h-4 text-[#159B68] shrink-0 mt-0.5" />
-                <span>{benefit}</span>
-              </div>
-            ))}
+          <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+            <Button size="lg" onClick={() => handleLaunchApp('/dashboard')}>
+              <span>Launch App</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+            <Link to="/signup">
+              <Button size="lg" variant="outline">
+                Create Demo Workspace
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
 
       {/* Quiet Enterprise Footer */}
-      <footer id="about" className="border-t border-[#E5E8ED] dark:border-[#262E3D] bg-[#F9FAFB] dark:bg-[#12161E]">
+      <footer className="bg-[#F6F8FC] dark:bg-[#070A12]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-8 border-b border-[#E5E8ED] dark:border-[#262E3D]">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-8 border-b border-[#E3E7EF] dark:border-white/10">
             <div className="lg:col-span-2 space-y-3">
               <NexusLogo />
-              <p className="text-xs text-[#697386] dark:text-[#9299A5] max-w-xs leading-relaxed">
-                Engineering Intelligence, Connected. A B2B engineering analytics and operational intelligence demonstration platform.
+              <p className="text-xs text-[#5E687B] dark:text-[#8B97AE] max-w-xs leading-relaxed">
+                Engineering Intelligence, Connected. Unify DORA metrics, PR flow, allocation analytics, and operational risk radar.
               </p>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">Platform</div>
-              <ul className="space-y-1.5 text-[#697386] dark:text-[#9299A5]">
-                <li><a href="#product" className="hover:text-[#252A34] dark:hover:text-white">Product</a></li>
-                <li><a href="#platform" className="hover:text-[#252A34] dark:hover:text-white">Platform</a></li>
-                <li><a href="#integrations" className="hover:text-[#252A34] dark:hover:text-white">Integrations</a></li>
+              <div className="font-semibold text-[#1D222B] dark:text-[#F1F5F9]">Platform</div>
+              <ul className="space-y-1.5 text-[#5E687B] dark:text-[#8B97AE]">
+                <li><a href="#product" className="hover:text-[#1D222B] dark:hover:text-white">Product</a></li>
+                <li><a href="#solutions" className="hover:text-[#1D222B] dark:hover:text-white">Solutions</a></li>
+                <li><a href="#integrations" className="hover:text-[#1D222B] dark:hover:text-white">Integrations</a></li>
               </ul>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">Resources</div>
-              <ul className="space-y-1.5 text-[#697386] dark:text-[#9299A5]">
-                <li><a href="#resources" className="hover:text-[#252A34] dark:hover:text-white">Documentation</a></li>
-                <li><a href="#about" className="hover:text-[#252A34] dark:hover:text-white">About</a></li>
+              <div className="font-semibold text-[#1D222B] dark:text-[#F1F5F9]">Explore</div>
+              <ul className="space-y-1.5 text-[#5E687B] dark:text-[#8B97AE]">
+                <li><a href="#live-demo" className="hover:text-[#1D222B] dark:hover:text-white">Product Sandbox</a></li>
+                <li><button type="button" onClick={() => handleLaunchApp('/dashboard')} className="hover:text-[#1D222B] dark:hover:text-white cursor-pointer">Executive Overview</button></li>
               </ul>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="font-semibold text-[#252A34] dark:text-[#F1F4F9]">Legal & Demo</div>
-              <ul className="space-y-1.5 text-[#697386] dark:text-[#9299A5]">
-                <li><Link to="/login" className="hover:text-[#252A34] dark:hover:text-white">Privacy (Demo Notice)</Link></li>
-                <li><Link to="/login" className="hover:text-[#252A34] dark:hover:text-white">Terms (Demo Notice)</Link></li>
+              <div className="font-semibold text-[#1D222B] dark:text-[#F1F5F9]">Workspace</div>
+              <ul className="space-y-1.5 text-[#5E687B] dark:text-[#8B97AE]">
+                <li><Link to="/login" className="hover:text-[#1D222B] dark:hover:text-white">Sign in</Link></li>
+                <li><Link to="/signup" className="hover:text-[#1D222B] dark:hover:text-white">Provision Workspace</Link></li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#9299A5]">
-            <span>© 2026 NexusIQ. Frontend demonstration workspace.</span>
-            <span>All engineering metrics shown are deterministic illustrative data.</span>
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8A93A4] dark:text-[#707D94]">
+            <span>© {new Date().getFullYear()} NexusIQ. Software Engineering Intelligence Platform.</span>
+            <span className="font-mono">Deterministic Interactive Demo</span>
           </div>
         </div>
       </footer>
